@@ -6,22 +6,18 @@ import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
 import common.crypto.AesSessionFrameCodec;
-import common.crypto.DiffieHellmanUtils;
 import common.crypto.KeyExchangeMethod;
-import common.crypto.RsaCryptoService;
+import common.crypto.KeyExchangeRegistry;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.charset.StandardCharsets;
-import java.security.KeyPair;
-import java.security.PublicKey;
 import java.util.Set;
-import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** AES-GCM session relay shared by the two desktop clients. */
@@ -56,12 +52,17 @@ public final class Server {
     public static void main(String[] args) {
         System.out.println("[DİNLENİYOR] Sunucu " + PORT + " portunda başlatıldı...");
         try (ServerSocket listener = new ServerSocket(PORT)) {
-            while (true) {
-                Socket socket = listener.accept();
-                Thread.startVirtualThread(() -> handleClient(socket));
-            }
+            serve(listener);
         } catch (IOException e) {
             System.err.println("Sunucu başlatılamadı: " + e.getMessage());
+        }
+    }
+
+    /** Testlerin rastgele portta sunucu başlatabilmesi için kabul döngüsü. */
+    public static void serve(ServerSocket listener) throws IOException {
+        while (!listener.isClosed()) {
+            Socket socket = listener.accept();
+            Thread.startVirtualThread(() -> handleClient(socket));
         }
     }
 
@@ -76,7 +77,7 @@ public final class Server {
             Session pending = completeHandshake(socket, out, in);
             if (pending == null) return;
             socket.setSoTimeout(0);
-            clients.add(pending); // Oturum yalnızca ACK gönderildikten sonra görünür olur.
+            clients.add(pending);
             session = pending;
             System.out.println("[BAĞLANDI] " + session.clientId + " " + socket.getRemoteSocketAddress());
 
@@ -105,9 +106,8 @@ public final class Server {
                 throw new IOException("Anahtar değişim yöntemi ve istemci kimliği gerekli.");
             }
             KeyExchangeMethod method = KeyExchangeMethod.valueOf(new String(methodBytes, StandardCharsets.US_ASCII));
-            byte[] key = method == KeyExchangeMethod.DH_2048
-                    ? acceptDh(in, out, selection.senderId())
-                    : acceptRsa(in, out, selection.senderId());
+            byte[] key = KeyExchangeRegistry.get(method)
+                    .performServerHandshake(in, out, selection.senderId());
 
             sendHandshakeResult(out, true);
             System.out.println("[OTURUM] " + selection.senderId() + " | " + method);
@@ -117,48 +117,6 @@ public final class Server {
             if (e instanceof IOException io) throw io;
             throw new IOException("Anahtar değişimi doğrulanamadı.", e);
         }
-    }
-
-    /** DH'de iki taraf aynı sırrı hesaplar; AES anahtarı ağdan gönderilmez. */
-    private static byte[] acceptDh(ObjectInputStream in, ObjectOutputStream out, String clientId) throws Exception {
-        KeyPair serverKeys = DiffieHellmanUtils.generateDHKeyPair();
-        out.writeUTF(SecureFrameCodec.encode(new Message(MessageType.DH_PUB_KEY_EXCHANGE,
-                serverKeys.getPublic().getEncoded())));
-        out.flush();
-
-        byte[] encodedKey = readClientKey(in, MessageType.DH_PUB_KEY_EXCHANGE, clientId);
-        PublicKey clientKey = DiffieHellmanUtils.getPublicKeyFromBytes(encodedKey);
-        byte[] secret = DiffieHellmanUtils.computeSharedSecret(serverKeys.getPrivate(), clientKey);
-        try {
-            return DiffieHellmanUtils.deriveAes128Key(secret).getEncoded();
-        } finally {
-            Arrays.fill(secret, (byte) 0);
-        }
-    }
-
-    /** Önceki RSA-2048 akışı yöntem seçiminin arkasında korunur. */
-    private static byte[] acceptRsa(ObjectInputStream in, ObjectOutputStream out, String clientId) throws Exception {
-        RsaCryptoService rsa = new RsaCryptoService();
-        rsa.generateKeyPair();
-        out.writeUTF(SecureFrameCodec.encode(new Message(MessageType.RSA_PUB_KEY_EXCHANGE,
-                rsa.getPublicKeyAsBase64().getBytes(StandardCharsets.UTF_8))));
-        out.flush();
-
-        byte[] encryptedKey = readClientKey(in, MessageType.AES_KEY_EXCHANGE, clientId);
-        byte[] key = rsa.decryptAesKey(encryptedKey);
-        if (key.length != 16) {
-            throw new IOException("AES oturum anahtarı 128 bit olmalı.");
-        }
-        return key;
-    }
-
-    private static byte[] readClientKey(ObjectInputStream in, MessageType type, String clientId) throws IOException {
-        Message request = SecureFrameCodec.decode(in.readUTF());
-        if (request.type() != type || !(request.payload() instanceof byte[] key)
-                || !clientId.equals(request.senderId())) {
-            throw new IOException("Beklenen istemci anahtar paketi alınamadı.");
-        }
-        return key;
     }
 
     private static void sendHandshakeResult(ObjectOutputStream out, boolean accepted) throws IOException {

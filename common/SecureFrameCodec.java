@@ -31,10 +31,16 @@ public final class SecureFrameCodec {
     public static String encode(Message message, CryptoMode mode, String password) {
         if (message == null || message.type() == null) throw new IllegalArgumentException("Mesaj gerekli.");
         CryptoMode selected = mode == null ? CryptoMode.INSECURE : mode;
-        // Yöntem seçimi ve DH açık anahtarı, uygulama verisinden önce taşınır.
+        // Yöntem seçimi ve DH/ECDH açık anahtarı, uygulama verisinden önce taşınır.
         if (message.type() == MessageType.DH_PUB_KEY_EXCHANGE
-                || message.type() == MessageType.KEY_EXCHANGE_INIT) {
-            byte kind = message.type() == MessageType.DH_PUB_KEY_EXCHANGE ? (byte) 11 : (byte) 12;
+                || message.type() == MessageType.KEY_EXCHANGE_INIT
+                || message.type() == MessageType.ECDH_PUB_KEY_EXCHANGE) {
+            byte kind = switch (message.type()) {
+                case DH_PUB_KEY_EXCHANGE -> (byte) 11;
+                case KEY_EXCHANGE_INIT -> (byte) 12;
+                case ECDH_PUB_KEY_EXCHANGE -> (byte) 13;
+                default -> throw new IllegalStateException();
+            };
             return encodeBinary(kind,
                     message, out -> writeByteArray(out, (byte[]) message.payload()));
         }
@@ -116,6 +122,7 @@ public final class SecureFrameCodec {
                     case 10 -> new Message(MessageType.HANDSHAKE_FAILED,sender,target,new byte[0],null);
                     case 11 -> new Message(MessageType.DH_PUB_KEY_EXCHANGE,sender,target,readByteArray(in),null);
                     case 12 -> new Message(MessageType.KEY_EXCHANGE_INIT,sender,target,readByteArray(in),null);
+                    case 13 -> new Message(MessageType.ECDH_PUB_KEY_EXCHANGE,sender,target,readByteArray(in),null);
                     default -> throw new IOException("Bilinmeyen çerçeve türü.");
                 };
                 if (in.available()!=0) throw new IOException("Çerçevede fazladan veri var.");
