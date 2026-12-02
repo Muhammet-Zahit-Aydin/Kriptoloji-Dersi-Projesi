@@ -172,6 +172,8 @@ java -cp out tests.ManualAes128Test
 java -cp out tests.DhSessionHandshakeTest
 java -cp out tests.EcdhKeyExchangeTest
 java -cp out client2.EcdhLocalTest
+java -cp out tests.MlKemKeyExchangeTest
+java -cp out client2.MlKemLocalTest
 ```
 
 İlk test UTF metni, PDF sözleşmesini ve Client-2'nin AES-GCM/manuel AES-CBC
@@ -219,6 +221,8 @@ $jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.2').Path
 & "$jdk25Path/bin/java.exe" -cp out tests.DhSessionHandshakeTest
 & "$jdk25Path/bin/java.exe" -cp out tests.EcdhKeyExchangeTest
 & "$jdk25Path/bin/java.exe" -cp out client2.EcdhLocalTest
+& "$jdk25Path/bin/java.exe" -cp out tests.MlKemKeyExchangeTest
+& "$jdk25Path/bin/java.exe" -cp out client2.MlKemLocalTest
 ```
 
 Elle denemek için ayrı terminallerde `java -cp out server.Server`,
@@ -280,6 +284,56 @@ anahtar yenilenmesi ve geçersiz girdiler de ayrı senaryolarla doğrulanır.
 Yukarıdaki Java 25 derlemesinden sonra `tests.EcdhKeyExchangeTest` dört,
 `client2.EcdhLocalTest` üç `PASS` satırı üretmelidir. Yerel test sonuçları
 ECDH'nin hesaplama ve açık anahtar kodlama hazırlığını doğrular.
+
+## ML-KEM-768 ortak bileşeni ve istemci kapsülleme hazırlığı
+
+`common.crypto.MlKemUtils`, iki istemcinin ortak kullanacağı anahtar üretimi,
+X.509 DER açık anahtar çözme, kapsülleme (encapsulation) ve kapsül açma
+(decapsulation) işlemlerini sunar. Bu aşama bağımsız kriptografi hazırlığıdır.
+Sunucu el sıkışmasına bağlama, AES-128 oturum anahtarı türetme ve arayüzlerde
+ML-KEM seçimi, plandaki sonraki entegrasyon görevine aittir.
+
+### Java API, sağlayıcı ve kurulum
+
+Proje için **JDK 25** gerekir. Bu bileşen **OpenJDK 25.0.2+10-69** ve yerleşik
+**SunJCE 25** sağlayıcısıyla doğrulanmıştır. `java.base` içindeki standart
+`javax.crypto.KEM` API'si kullanılır. Ek JAR, Maven/Gradle bağımlılığı,
+Bouncy Castle kurulumu veya `--enable-preview` seçeneği gerekmez.
+`java -version` ile `javac -version` aynı JDK 25 kurulumuna ait olmalıdır;
+üstteki taşınabilir JDK komutları da kullanılabilir.
+
+| İşlem / parametre | Seçim |
+|---|---|
+| Algoritma ve sağlayıcı | `ML-KEM-768`, açıkça `SunJCE` |
+| Anahtar çifti | `KeyPairGenerator` ve `NamedParameterSpec.ML_KEM_768` |
+| Açık anahtar kodlaması | X.509 SubjectPublicKeyInfo DER; `KeyFactory` ile çözülür |
+| İstemci kapsüllemesi | `KEM.newEncapsulator(publicKey).encapsulate()` |
+| Yerel alıcı kapsül açması | `KEM.newDecapsulator(privateKey).decapsulate(encapsulation)` |
+| Kapsül / ortak sır | 1088 byte / 32 byte (`SecretKey`, algoritma adı `Generic`) |
+
+[Java 25 KEM API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/javax/crypto/KEM.html)
+ve [SunJCE sağlayıcı belgesi](https://docs.oracle.com/en/java/javase/25/security/oracle-providers.html)
+kullanılan API ve yerleşik desteği açıklar. Algoritmanın standardı
+[NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)'tür.
+
+Alıcı anahtar çiftini üretir ve istemciye yalnızca açık anahtarının DER kodlamasını
+verir. İstemci kapsüllemeden hem yerel ortak sırrı hem de kapsülü elde eder.
+`KEM.Encapsulated.key()` yerelde tutulur; alıcıya yalnızca `encapsulation()`
+verilir. Alıcı, kendi özel anahtarı ve bu kapsülle aynı 32 byte sırrı bulur.
+Bu sır henüz AES-128 oturum anahtarı değildir. Özel anahtar ve ortak sır taşınmaz
+ve test çıktısına yazılmaz.
+
+Boş/bozuk DER, farklı anahtar türleri, ML-KEM-512/1024 parametreleri ve yanlış
+kapsül boyutu reddedilir. Doğru boyutta değiştirilmiş kapsül veya farklı özel
+anahtar ise ML-KEM'in **implicit rejection** davranışı nedeniyle istisna yerine
+farklı bir sır üretebilir. Kapsülün açılmış olması tek başına oturumun doğrulandığı
+anlamına gelmez; sonraki oturum entegrasyonunda anahtar doğrulaması gerekir.
+
+Yukarıdaki derlemeden sonra `tests.MlKemKeyExchangeTest` dört `PASS` satırı üretir.
+Doğrudan JDK KEM API'siyle iki yönde uyum, boyutlar, geçersiz girdiler, yeni
+kapsüller ve implicit rejection doğrulanır. `client2.MlKemLocalTest`, istemci
+kapsüllemesi ile yerel alıcı rolünü aynı süreçte çalıştırır; sürüm/sağlayıcı
+bilgisinden sonra üç `PASS` satırı üretir. Sunucu başlatmak gerekmez.
 
 ## 🌐 Yerel Ağ (LAN) Üzerinde Bağlantı ve Güvenlik Duvarı Ayarları
 
