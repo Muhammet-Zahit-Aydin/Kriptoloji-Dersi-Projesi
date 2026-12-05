@@ -4,7 +4,8 @@ package common.crypto;
 public enum KeyExchangeMethod {
     DH_2048("DH-2048"),
     RSA_2048("RSA-2048"),
-    ECDH_P256("ECDH-P256");
+    ECDH_P256("ECDH-P256"),
+    ML_KEM_768("ML-KEM-768");
 
     private final String label;
 

@@ -6,7 +6,7 @@ import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
 import common.crypto.AesSessionFrameCodec;
-import common.crypto.KeyExchangeMethod;
+import common.crypto.ConnectionMode;
 import common.crypto.KeyExchangeRegistry;
 
 import java.io.IOException;
@@ -14,13 +14,12 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** AES-GCM session relay shared by the two desktop clients. */
+/** Güvensiz Mod ve dört güvenli anahtar değişimini destekleyen oturum aktarıcısı. */
 public final class Server {
     private static final int PORT = 5000;
     private static final Path FILE_DIRECTORY = Path.of(
@@ -31,19 +30,37 @@ public final class Server {
         final Socket socket;
         final ObjectOutputStream out;
         final String clientId;
+        final ConnectionMode mode;
         final byte[] key;
 
-        Session(Socket socket, ObjectOutputStream out, String clientId, byte[] key) {
+        Session(Socket socket, ObjectOutputStream out, String clientId, ConnectionMode mode, byte[] key) {
             this.socket = socket;
             this.out = out;
             this.clientId = clientId;
-            this.key = key.clone();
+            this.mode = mode;
+            this.key = key == null ? null : key.clone();
+        }
+
+        boolean isEncrypted() {
+            return key != null;
+        }
+
+        String unwrap(String wireFrame) throws IOException {
+            if (!isEncrypted()) {
+                if (AesSessionFrameCodec.isSessionFrame(wireFrame)) {
+                    throw new IOException("Güvensiz oturumda beklenmeyen AES oturum zarfı alındı.");
+                }
+                return wireFrame;
+            }
+            return AesSessionFrameCodec.decode(wireFrame, key);
         }
 
         void send(String applicationFrame) throws IOException {
-            String secureFrame = AesSessionFrameCodec.encode(applicationFrame, key);
+            String wireFrame = isEncrypted()
+                    ? AesSessionFrameCodec.encode(applicationFrame, key)
+                    : applicationFrame;
             synchronized (out) {
-                out.writeUTF(secureFrame);
+                out.writeUTF(wireFrame);
                 out.flush();
             }
         }
@@ -79,11 +96,12 @@ public final class Server {
             socket.setSoTimeout(0);
             clients.add(pending);
             session = pending;
-            System.out.println("[BAĞLANDI] " + session.clientId + " " + socket.getRemoteSocketAddress());
+            System.out.println("[BAĞLANDI] " + session.clientId + " | " + session.mode.sessionSummary()
+                    + " | " + socket.getRemoteSocketAddress());
 
             while (true) {
-                String secureFrame = in.readUTF();
-                String applicationFrame = AesSessionFrameCodec.decode(secureFrame, session.key);
+                String wireFrame = in.readUTF();
+                String applicationFrame = session.unwrap(wireFrame);
                 Message message = SecureFrameCodec.validateForRelay(applicationFrame);
                 if (message != null) validateFilePacket(message, files);
                 relay(applicationFrame, message, session);
@@ -101,17 +119,19 @@ public final class Server {
             socket.setSoTimeout(5000);
             Message selection = SecureFrameCodec.decode(in.readUTF());
             if (selection.type() != MessageType.KEY_EXCHANGE_INIT
-                    || !(selection.payload() instanceof byte[] methodBytes)
+                    || !(selection.payload() instanceof byte[] modeBytes)
                     || selection.senderId() == null || selection.senderId().isBlank()) {
-                throw new IOException("Anahtar değişim yöntemi ve istemci kimliği gerekli.");
+                throw new IOException("Bağlantı modu ve istemci kimliği gerekli.");
             }
-            KeyExchangeMethod method = KeyExchangeMethod.valueOf(new String(methodBytes, StandardCharsets.US_ASCII));
-            byte[] key = KeyExchangeRegistry.get(method)
-                    .performServerHandshake(in, out, selection.senderId());
+            ConnectionMode mode = ConnectionMode.fromWireBytes(modeBytes);
+            byte[] key = mode.isSecure()
+                    ? KeyExchangeRegistry.get(mode.keyExchangeMethod())
+                            .performServerHandshake(in, out, selection.senderId())
+                    : null;
 
             sendHandshakeResult(out, true);
-            System.out.println("[OTURUM] " + selection.senderId() + " | " + method);
-            return new Session(socket, out, selection.senderId(), key);
+            System.out.println("[OTURUM] " + selection.senderId() + " | " + mode.sessionSummary());
+            return new Session(socket, out, selection.senderId(), mode, key);
         } catch (Exception e) {
             try { sendHandshakeResult(out, false); } catch (IOException ignored) { }
             if (e instanceof IOException io) throw io;

@@ -11,6 +11,7 @@ public final class KeyExchangeRegistry {
         register(new DhKeyExchangeStrategy());
         register(new RsaKeyExchangeStrategy());
         register(new EcdhKeyExchangeStrategy());
+        register(new MlKemKeyExchangeStrategy());
     }
 
     private KeyExchangeRegistry() { }

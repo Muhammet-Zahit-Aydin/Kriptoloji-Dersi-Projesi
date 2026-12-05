@@ -1,11 +1,11 @@
 package client2;
 
-import common.Message;
 import common.FileTransfer;
 import common.FileTransferReceiver.ReceivedFile;
 import common.FileTransferSender;
+import common.Message;
+import common.crypto.ConnectionMode;
 import common.crypto.CryptoMode;
-import common.crypto.KeyExchangeMethod;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -15,13 +15,13 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.io.Serial;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -41,16 +41,29 @@ public class Client2 extends JFrame {
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+    private enum StatusTone {
+        DISCONNECTED(Color.DARK_GRAY),
+        INSECURE(new Color(175, 90, 0)),
+        SECURE(new Color(0, 115, 45));
+
+        final Color color;
+
+        StatusTone(Color color) {
+            this.color = color;
+        }
+    }
+
     // Bağlantı kurulurken yöntem seçilir; açık oturumun yöntemi sonradan değişmez.
     private final JTextField txtIp = new JTextField("127.0.0.1", 12);
     private final JTextField txtPort = new JTextField("5000", 5);
-    private final JComboBox<KeyExchangeMethod> cmbKeyExchange = new JComboBox<>(KeyExchangeMethod.values());
+    private final JComboBox<ConnectionMode> cmbConnectionMode = new JComboBox<>(ConnectionMode.values());
     private final JComboBox<CryptoMode> cmbCryptoMode = new JComboBox<>(CryptoMode.values());
     private final javax.swing.JPasswordField txtPassphrase = new javax.swing.JPasswordField(12);
     private final JButton btnConnect = new JButton("Bağlan");
     private final JButton btnDisconnect = new JButton("Bağlantıyı Kes");
+    private final JLabel lblSecurityHint = new JLabel();
     private final JLabel lblStatus = new JLabel();
-    // Metin alanları ve PDF kontrolleri mevcut gönderme/alma akışını gösterir.
+
     private final JTextArea txtIncoming = messageArea();
     private final JTextArea txtOutgoing = messageArea();
     private final JTextField txtMessage = new JTextField();
@@ -78,8 +91,8 @@ public class Client2 extends JFrame {
 
     public Client2() {
         setTitle("Client-2 (Hasan) - Metin / PDF / AES");
-        setSize(1120, 760);
-        setMinimumSize(new Dimension(820, 660));
+        setSize(1160, 760);
+        setMinimumSize(new Dimension(860, 660));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -94,25 +107,26 @@ public class Client2 extends JFrame {
         networkControls.add(txtIp);
         networkControls.add(new JLabel("Port:"));
         networkControls.add(txtPort);
-        networkControls.add(new JLabel("Anahtar değişimi:"));
-        networkControls.add(cmbKeyExchange);
+        networkControls.add(new JLabel("Bağlantı modu:"));
+        networkControls.add(cmbConnectionMode);
         networkControls.add(btnConnect);
         networkControls.add(btnDisconnect);
+
         JPanel securityControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        securityControls.add(new JLabel("Şifreleme:"));
+        securityControls.add(new JLabel("Ek metin şifrelemesi:"));
         securityControls.add(cmbCryptoMode);
         securityControls.add(new JLabel("Ortak parola:"));
         securityControls.add(txtPassphrase);
+
         controls.add(networkControls, BorderLayout.NORTH);
         JPanel securityPanel = new JPanel(new BorderLayout(0, 4));
         securityPanel.add(securityControls, BorderLayout.NORTH);
-        securityPanel.add(new JLabel("Bağlantı AES-GCM ile korunur; bu seçim metne ek şifreleme uygular."),
-                BorderLayout.SOUTH);
+        securityPanel.add(lblSecurityHint, BorderLayout.SOUTH);
         controls.add(securityPanel, BorderLayout.SOUTH);
         connectionPanel.add(controls, BorderLayout.NORTH);
 
         JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 10));
-        statusPanel.add(new JLabel("İstemci: " + Client2Connection.CLIENT_ID + "  |  Durum:"));
+        statusPanel.add(new JLabel("İstemci: " + Client2Connection.CLIENT_ID + "  |  Oturum Durumu:"));
         statusPanel.add(lblStatus);
         connectionPanel.add(statusPanel, BorderLayout.SOUTH);
         root.add(connectionPanel, BorderLayout.NORTH);
@@ -138,6 +152,7 @@ public class Client2 extends JFrame {
         bottom.add(files, BorderLayout.CENTER);
         root.add(bottom, BorderLayout.SOUTH);
 
+        cmbConnectionMode.addActionListener(e -> updateModePreview());
         btnConnect.addActionListener(e -> connectToServer());
         btnDisconnect.addActionListener(e -> disconnectFromServer());
         btnSend.addActionListener(e -> sendMessage());
@@ -167,13 +182,28 @@ public class Client2 extends JFrame {
                 for (int i = 0; i < receivedFiles.getSize(); i++) {
                     pending.add(receivedFiles.getElementAt(i));
                 }
-                // Kaydetme sürüyorsa pencerenin kapanmasını dosya kopyasıyla bekletme.
                 Thread.ofPlatform().start(() -> pending.forEach(Client2::discard));
             }
         });
 
-        setStatus("Bağlı değil", false);
+        updateModePreview();
         updateControls();
+    }
+
+    private ConnectionMode selectedConnectionMode() {
+        ConnectionMode mode = (ConnectionMode) cmbConnectionMode.getSelectedItem();
+        return mode == null ? ConnectionMode.INSECURE : mode;
+    }
+
+    private void updateModePreview() {
+        ConnectionMode mode = selectedConnectionMode();
+        lblSecurityHint.setText(mode.isSecure()
+                ? "Oturum " + mode.sessionSummary() + " ile korunur; aşağıdaki seçim metne ek şifreleme uygular."
+                : "Uyarı: Güvensiz Mod seçili — oturum trafiği şifresiz iletilir; aşağıdan metne ek şifreleme seçilebilir.");
+        lblSecurityHint.setForeground(mode.isSecure() ? Color.DARK_GRAY : StatusTone.INSECURE.color);
+        if (connection == null && !connecting) {
+            setStatus("Bağlı değil | Seçilen yöntem: " + mode, StatusTone.DISCONNECTED);
+        }
     }
 
     private static JProgressBar progressBar() {
@@ -211,7 +241,7 @@ public class Client2 extends JFrame {
         return panel;
     }
 
-    /** Bağlantı ve el sıkışma tamamlanınca arayüz veri gönderimine açılır. */
+    /** Bağlantı ve oturum seçimi tamamlanınca arayüz veri gönderimine açılır. */
     private void connectToServer() {
         if (connecting || connection != null || windowClosed) {
             return;
@@ -231,20 +261,19 @@ public class Client2 extends JFrame {
         }
 
         CryptoMode mode = (CryptoMode) cmbCryptoMode.getSelectedItem();
-        KeyExchangeMethod method = (KeyExchangeMethod) cmbKeyExchange.getSelectedItem();
+        ConnectionMode connectionMode = selectedConnectionMode();
         String password = new String(txtPassphrase.getPassword());
         if (mode != CryptoMode.INSECURE && password.isBlank()) {
             JOptionPane.showMessageDialog(this, "Şifreli mod için Client-1 ile aynı parolayı girin.", "Parola gerekli", JOptionPane.ERROR_MESSAGE);
             return;
         }
         connecting = true;
-        setStatus("Bağlanıyor...", false);
+        setStatus("Bağlanıyor (" + connectionMode + ")...", StatusTone.DISCONNECTED);
         updateControls();
-        // Her bağlantıya ayrı dinleyici: eski bağlantının bekleyen bildirimi yenisini etkilemez.
         SessionListener listener = new SessionListener();
         Thread.startVirtualThread(() -> {
             try {
-                Client2Connection opened = Client2Connection.connect(host, port, listener, mode, password, method);
+                Client2Connection opened = Client2Connection.connect(host, port, listener, mode, password, connectionMode);
                 SwingUtilities.invokeLater(() -> {
                     connecting = false;
                     if (windowClosed) {
@@ -253,8 +282,10 @@ public class Client2 extends JFrame {
                     }
                     connection = opened;
                     listener.session = opened;
-                    setStatus("Bağlı - " + host + ":" + port + " | " + method, true);
-                    append(txtIncoming, "[Sunucu] " + method + " oturumu ACK ile kuruldu. Mod: " + mode);
+                    StatusTone tone = connectionMode.isSecure() ? StatusTone.SECURE : StatusTone.INSECURE;
+                    setStatus("Aktif (" + host + ":" + port + ") | Yöntem: " + connectionMode.sessionSummary()
+                            + " | Ek metin: " + mode, tone);
+                    append(txtIncoming, "[Sunucu] " + connectionMode.sessionSummary() + " oturumu ACK ile kuruldu. Ek metin: " + mode);
                     updateControls();
                     opened.startReceiving();
                     txtMessage.requestFocusInWindow();
@@ -263,7 +294,7 @@ public class Client2 extends JFrame {
                 SwingUtilities.invokeLater(() -> {
                     connecting = false;
                     if (!windowClosed) {
-                        setStatus("Bağlantı kurulamadı", false);
+                        setStatus("Bağlantı kurulamadı | Seçilen yöntem: " + connectionMode, StatusTone.DISCONNECTED);
                         append(txtIncoming, "[Hata] " + e.getMessage());
                         updateControls();
                     }
@@ -281,11 +312,10 @@ public class Client2 extends JFrame {
             previous.close();
             append(txtIncoming, "[Sistem] Bağlantı kesildi.");
         }
-        setStatus("Bağlı değil", false);
+        updateModePreview();
         updateControls();
     }
 
-    /** Gönderim boyunca düğmeler kilitlenir; sonuç EDT üzerinden gösterilir. */
     private void sendMessage() {
         if (connection == null || sending || sendingFile || txtMessage.getText().isBlank()) {
             return;
@@ -298,7 +328,6 @@ public class Client2 extends JFrame {
             try {
                 current.sendText(text);
                 SwingUtilities.invokeLater(() -> {
-                    // Sokete yazmak, alıcının mesajı teslim aldığı anlamına gelmez.
                     append(txtOutgoing, "Client2 → Sunucu: " + text);
                     if (connection == current) {
                         sending = false;
@@ -312,14 +341,13 @@ public class Client2 extends JFrame {
                     if (connection == current) {
                         sending = false;
                         append(txtIncoming, "[Hata] " + e.getMessage());
-                        updateControls(); // Yerel boyut hatasında bağlantı hâlâ açık olabilir.
+                        updateControls();
                     }
                 });
             }
         });
     }
 
-    /** Dosya başlığı ve boyutu, arayüzü bekletmeden ortak göndericiyle incelenir. */
     private void selectPdf() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileFilter(new FileNameExtensionFilter("PDF dosyaları (*.pdf)", "pdf"));
@@ -351,7 +379,6 @@ public class Client2 extends JFrame {
         });
     }
 
-    /** Yalnızca seçilmiş dosya gönderilir; ilerleme bildirimi yüzde değişince yenilenir. */
     private void sendPdf() {
         if (connection == null || selectedPdf == null || sendingFile || sending || inspectingPdf) {
             return;
@@ -397,7 +424,6 @@ public class Client2 extends JFrame {
         });
     }
 
-    /** Tamamlanan geçici kopya, kullanıcı kaydetmeyi başarıyla bitirene kadar korunur. */
     private void savePdf() {
         ReceivedFile file = (ReceivedFile) receivedFiles.getSelectedItem();
         if (file == null || savingFile) {
@@ -427,7 +453,7 @@ public class Client2 extends JFrame {
                     savingFile = false;
                     append(txtIncoming, "[PDF / Hata] Kaydedilemedi: " + e.getMessage()
                             + ". Hedef varsa farklı bir ad seçin.");
-                    updateControls(); // İptal veya hatada alınan dosya tekrar kaydedilebilir.
+                    updateControls();
                 });
             }
         });
@@ -459,7 +485,6 @@ public class Client2 extends JFrame {
         } catch (IOException ignored) { }
     }
 
-    /** Eski bağlantıdan geciken bildirimlerin yeni oturumu etkilemesini önler. */
     private final class SessionListener implements Client2Connection.Listener {
         private Client2Connection session;
         private int lastPercent = -1;
@@ -524,7 +549,7 @@ public class Client2 extends JFrame {
                     connection = null;
                     sending = false;
                     markInterruptedFiles();
-                    setStatus("Bağlı değil", false);
+                    updateModePreview();
                     append(txtIncoming, "[Sistem] " + reason);
                     updateControls();
                 }
@@ -532,14 +557,13 @@ public class Client2 extends JFrame {
         }
     }
 
-    /** Kontrollerin durumu tek noktada, yalnızca geçerli bağlantıya göre belirlenir. */
     private void updateControls() {
         boolean connected = connection != null;
         btnConnect.setEnabled(!connecting && !connected);
         btnDisconnect.setEnabled(connected);
         txtIp.setEditable(!connecting && !connected);
         txtPort.setEditable(!connecting && !connected);
-        cmbKeyExchange.setEnabled(!connecting && !connected);
+        cmbConnectionMode.setEnabled(!connecting && !connected);
         cmbCryptoMode.setEnabled(!connecting && !connected);
         txtPassphrase.setEditable(!connecting && !connected);
         txtMessage.setEnabled(connected && !sending && !sendingFile);
@@ -550,9 +574,9 @@ public class Client2 extends JFrame {
         cmbReceivedFiles.setEnabled(receivedFiles.getSize() > 0 && !savingFile);
     }
 
-    private void setStatus(String text, boolean connected) {
+    private void setStatus(String text, StatusTone tone) {
         lblStatus.setText(text);
-        lblStatus.setForeground(connected ? new Color(0, 115, 45) : Color.DARK_GRAY);
+        lblStatus.setForeground(tone.color);
     }
 
     private static void append(JTextArea area, String text) {
