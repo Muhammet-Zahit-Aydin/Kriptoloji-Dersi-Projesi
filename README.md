@@ -87,6 +87,11 @@ MixColumns olmadan aynı işlemler uygulanır. CBC kipinde her blok önce öncek
 şifreli bloğunu vermelidir. `tests.ManualAes128Test` bu FIPS 197 vektörünü ve
 boş/tam blok/sınır uzunluklarında CBC gidiş-dönüşünü denetler.
 
+`tests.ManualAesComparisonTest`, aynı 16 byte girdi ve anahtarı manuel blok
+şifrelemesine ve Java `AES/ECB/NoPadding` uygulamasına verir; ikisini FIPS 197
+beklenen çıktısıyla karşılaştırır ve parametreleri/gerçek çıktıları raporlar.
+CBC'nin PKCS#7 dolgu ve IV farkları `docs/manual-aes-comparison.md` içinde kayıtlıdır.
+
 Client-1, **PDF Gönder** ile dosya seçer; `FileTransferSender` dosyayı
 `FILE_START` / `FILE_CHUNK` / `FILE_END` olarak ortak sözleşmeyle parçalayıp
 gönderir. Gelen paketleri `FileTransferReceiver` sırayla geçici dosyada toplar;
@@ -169,6 +174,7 @@ java -cp out tests.Client2ConnectionTest
 java -cp out tests.InsecureTextIntegrationTest
 java -cp out tests.AesIvNonceTest
 java -cp out tests.ManualAes128Test
+java -cp out tests.ManualAesComparisonTest
 java -cp out tests.DhSessionHandshakeTest
 java -cp out tests.EcdhKeyExchangeTest
 java -cp out client2.EcdhLocalTest
@@ -218,6 +224,7 @@ $jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.2').Path
 & "$jdk25Path/bin/java.exe" -cp out tests.InsecureTextIntegrationTest
 & "$jdk25Path/bin/java.exe" -cp out tests.AesIvNonceTest
 & "$jdk25Path/bin/java.exe" -cp out tests.ManualAes128Test
+& "$jdk25Path/bin/java.exe" -cp out tests.ManualAesComparisonTest
 & "$jdk25Path/bin/java.exe" -cp out tests.DhSessionHandshakeTest
 & "$jdk25Path/bin/java.exe" -cp out tests.EcdhKeyExchangeTest
 & "$jdk25Path/bin/java.exe" -cp out client2.EcdhLocalTest
