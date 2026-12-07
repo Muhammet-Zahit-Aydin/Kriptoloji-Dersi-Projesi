@@ -243,8 +243,20 @@ public class Client1 extends JFrame {
             while (connected) {
                 String frame = unwrapSessionFrame(in.readUTF());
                 Message message = SecureFrameCodec.decode(frame, activePassword);
-                if (message.type() == MessageType.TEXT) SwingUtilities.invokeLater(() -> append("Karşı Taraf: " + message.payload()));
-                else receiveFile(message);
+                if (message.type() == MessageType.TEXT) {
+                    SwingUtilities.invokeLater(() -> append("Karşı Taraf: " + message.payload()));
+                } else if (message.type() == MessageType.ACK) {
+                    SwingUtilities.invokeLater(() -> append("[Sunucu / ACK] " + message.payload()));
+                } else if (message.type() == MessageType.ERROR) {
+                    synchronized (fileReceiver) {
+                        if (fileReceiver.isActive()) {
+                            fileReceiver.abort();
+                        }
+                    }
+                    SwingUtilities.invokeLater(() -> append("[Sunucu / Hata] " + message.payload()));
+                } else {
+                    receiveFile(message);
+                }
             }
         } catch (EOFException e) { if (connected) SwingUtilities.invokeLater(() -> append("[Sistem] Sunucu bağlantıyı kapattı.")); }
         catch (IOException | RuntimeException e) { if (connected) SwingUtilities.invokeLater(() -> append("[Alım hatası] " + e.getMessage())); }

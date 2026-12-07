@@ -237,7 +237,14 @@ public final class Client2Connection implements AutoCloseable {
             while (!closed.get()) {
                 String frame = unwrapSessionFrame(in.readUTF());
                 Message message = SecureFrameCodec.decode(frame, password);
-                if (message.type() == MessageType.TEXT) {
+                if (message.type() == MessageType.TEXT || message.type() == MessageType.ACK) {
+                    listener.onMessage(message);
+                } else if (message.type() == MessageType.ERROR) {
+                    synchronized (fileReceiver) {
+                        if (fileReceiver.isActive()) {
+                            fileReceiver.abort();
+                        }
+                    }
                     listener.onMessage(message);
                 } else {
                     receiveFile(message);

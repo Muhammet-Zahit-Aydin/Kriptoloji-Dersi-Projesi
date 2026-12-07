@@ -39,3 +39,4 @@
 "tests/ManualAes128Test.java"
 "tests/MlKemKeyExchangeTest.java"
 "tests/TransferMatrixIntegrationTest.java"
+common/ServerLogger.java

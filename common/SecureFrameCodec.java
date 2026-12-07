@@ -85,6 +85,10 @@ public final class SecureFrameCodec {
             case FILE_END -> encodeBinary((byte) 3, message, out -> {
                 FileTransfer.End end = (FileTransfer.End) message.payload(); writeUuid(out, end.fileId()); out.writeInt(end.chunkCount());
             });
+            case ACK -> encodeBinary((byte) 16, message, out ->
+                    out.writeUTF(message.payload() == null ? "" : String.valueOf(message.payload())));
+            case ERROR -> encodeBinary((byte) 17, message, out ->
+                    out.writeUTF(message.payload() == null ? "" : String.valueOf(message.payload())));
             default -> throw new IllegalArgumentException("Desteklenmeyen mesaj türü: " + message.type());
         };
     }
@@ -137,6 +141,8 @@ public final class SecureFrameCodec {
                             case 4 -> new Message(MessageType.TEXT, sender, target, in.readUTF(), null);
                             case 9 -> new Message(MessageType.HANDSHAKE_SUCCESS, sender, target, new byte[0], null);
                             case 10 -> new Message(MessageType.HANDSHAKE_FAILED, sender, target, new byte[0], null);
+                            case 16 -> new Message(MessageType.ACK, sender, target, in.readUTF(), null);
+                            case 17 -> new Message(MessageType.ERROR, sender, target, in.readUTF(), null);
                             default -> throw new IOException("Bilinmeyen çerçeve türü.");
                         };
                 if (in.available() != 0) throw new IOException("Çerçevede fazladan veri var.");
