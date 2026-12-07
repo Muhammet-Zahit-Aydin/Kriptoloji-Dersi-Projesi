@@ -1,5 +1,6 @@
 package common.crypto;
 
+import common.ChatRoom;
 import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
@@ -25,9 +26,16 @@ public final class SessionHandshake {
      */
     public static byte[] connect(ObjectInputStream in, ObjectOutputStream out,
             String clientId, ConnectionMode mode) throws IOException {
+        return connect(in, out, clientId, mode, ChatRoom.DEFAULT_NAME);
+    }
+
+    /** Oda bağlantı başında seçilir; oturum boyunca aynı odada kalınır. */
+    public static byte[] connect(ObjectInputStream in, ObjectOutputStream out,
+            String clientId, ConnectionMode mode, String roomName) throws IOException {
         Objects.requireNonNull(mode, "Bağlantı modu gerekli.");
+        String selectedRoom = ChatRoom.normalizeName(roomName);
         Message selection = new Message(MessageType.KEY_EXCHANGE_INIT, clientId, "Server",
-                mode.wireBytes(), null);
+                mode.wireBytes(), null, selectedRoom);
         out.writeUTF(SecureFrameCodec.encode(selection));
         out.flush();
 

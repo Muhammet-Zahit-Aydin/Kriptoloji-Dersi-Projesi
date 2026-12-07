@@ -3,6 +3,7 @@ package common.crypto;
 import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
+import common.metrics.HandshakeMetrics;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -63,7 +64,7 @@ public final class MlKemKeyExchangeStrategy implements KeyExchangeStrategy {
             throws IOException {
         byte[] sharedSecret = null;
         try {
-            KeyPair serverKeys = MlKemUtils.generateKeyPair();
+            KeyPair serverKeys = HandshakeMetrics.keyGeneration(MlKemUtils::generateKeyPair);
             out.writeUTF(SecureFrameCodec.encode(new Message(
                     MessageType.ML_KEM_PUB_KEY_EXCHANGE,
                     serverKeys.getPublic().getEncoded())));

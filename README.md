@@ -14,10 +14,11 @@ Masaüstü (Windows) / Java 25
 ## İstemciler arası metin ve PDF aktarımı
 
 Her iki istemci de aynı `ObjectOutputStream` / `ObjectInputStream` üzerindeki
-`writeUTF` / `readUTF` çerçevelerini kullanır. Sunucu kayıt cevabı istemez ve
-gelen çerçeveyi diğer istemcilere aktarır. Ek metin şifrelemesi kapalıyken de
-Client-1 ile Client-2 arasında iki yönlü metin ve PDF aktarılabilir; bağlantı
-trafiği her durumda AES-GCM oturum anahtarıyla korunur. `writeUTF`, Java'nın modified UTF-8 biçimidir;
+`writeUTF` / `readUTF` çerçevelerini kullanır. Sunucu oturum kurulumunda ACK verir ve
+gelen çerçeveyi aynı odadaki diğer istemcilere aktarır. Ek metin şifrelemesi kapalıyken de
+Client-1 ile Client-2 arasında iki yönlü metin ve PDF aktarılabilir. Güvenli bağlantı
+modlarında trafik AES-GCM oturum anahtarıyla korunur; Güvensiz Mod'da bu oturum
+şifrelemesi uygulanmaz. `writeUTF`, Java'nın modified UTF-8 biçimidir;
 bir çerçevenin kodlanmış içeriği en fazla 65535 byte olabilir; bu karakter sayısı
 değildir. İki istemci de sınırı aşan metni yerelde reddeder, bağlantıyı açık tutar.
 
@@ -29,6 +30,33 @@ kontrolleri başarılıysa kayda hazır hale gelir. Kaydetme iptal edilirse veya
 zaten varsa alınan dosya tekrar kaydedilebilir; mevcut dosya ezilmez. Tamamlanan
 dosya bağlantı koptuktan sonra da kaydedilebilir. Pencere kapatıldığında geçici
 kopyalar temizlenir.
+
+### Oda seçimi ve sunucuda istemci kayıtları
+
+İki arayüzde de bağlantıdan önce **Oda** alanına aynı adı girin (örneğin `Kriptoloji`).
+Oda adı sunucuya bağlantı seçimiyle iletilir; ilk bağlantı odayı kullanıma açar.
+Varsayılan ad `Genel`'dir. Oda adları büyük/küçük harfe duyarlıdır; baş/son boşluklar
+kaldırılır, boş ad, kontrol karakterleri ve 40 karakterden uzun ad reddedilir.
+Bağlıyken oda alanı kilitlidir. Oda değiştirmek için bağlantıyı kesip yeni adla bağlanın.
+
+Metin ve PDF yalnızca aynı odadaki diğer bağlantılara gönderilir. Aynı odada ikiden
+fazla bağlantı da bulunabilir; arayüzler tek bir karşı istemci kimliği yerine oda
+yayını kullanır. Farklı odalarda aynı `Client1`/`Client2` kimliklerinin bulunması
+odalar arası teslimata yol açmaz. Bu ayrım Güvensiz Mod ve dört güvenli yöntemde
+geçerlidir; her güvenli bağlantının AES anahtarı yine kendine aittir.
+
+Sunucu bağlanan ve ayrılan istemcinin kimliğini, odasını ve uzak adresini gösterir:
+
+```text
+[BAĞLANDI] İstemci: Client2 | Oda: Kriptoloji | ... | Adres: /127.0.0.1:54321
+[BAĞLANTI KAPANDI] İstemci: Client2 | Oda: Kriptoloji | Adres: /127.0.0.1:54321 | ...
+```
+
+Elle kontrol: önce aynı odada iki yönde mesaj gönderin. Bir istemciyi farklı
+odaya yeniden bağlayın; mesaj ulaşmamalıdır. Oda adlarını tekrar eşitleyince
+konuşma devam etmelidir. `KEY_EXCHANGE_INIT` paketine yöntem byte'larından sonra
+`writeUTF` oda alanı eklenmiştir. Oda alanı olmayan eski paketleri yeni sunucu
+`Genel` odasında kabul eder; yeni sürüm için sunucu ve istemcileri birlikte derleyin.
 
 Client-1 ve Client-2, aynı dosya sözleşmesini kullanarak PDF seçme, gönderme, alma
 ve kaydetme işlemlerini yapar. Sunucu her gönderen bağlantısı için dosya boyutunu,
@@ -169,7 +197,7 @@ JDK 25 gereklidir. `java -version` ve `javac -version` çıktılarının ikisini
 25 sürümünü gösterdiğini kontrol edin. Ardından proje kökünde çalıştırın:
 
 ```powershell
-javac --release 25 -encoding UTF-8 -d out common/*.java common/crypto/*.java server/*.java client1/*.java client2/*.java tests/*.java
+javac --release 25 -encoding UTF-8 -d out common/*.java common/crypto/*.java common/metrics/*.java server/*.java client1/*.java client2/*.java tests/*.java
 java -cp out tests.Client2ConnectionTest
 java -cp out tests.InsecureTextIntegrationTest
 java -cp out tests.AesIvNonceTest
@@ -180,6 +208,9 @@ java -cp out tests.EcdhKeyExchangeTest
 java -cp out client2.EcdhLocalTest
 java -cp out tests.MlKemKeyExchangeTest
 java -cp out client2.MlKemLocalTest
+java -cp out tests.TransferMatrixIntegrationTest
+java -cp out tests.RoomRoutingIntegrationTest
+java -cp out tests.KeyExchangeMeasurementTest
 ```
 
 İlk test UTF metni, PDF sözleşmesini ve Client-2'nin AES-GCM/manuel AES-CBC
@@ -219,7 +250,7 @@ değiştirilmelidir. Taşınabilir paket sistemin Java/PATH ayarlarını değiş
 
 ```powershell
 $jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.2').Path
-& "$jdk25Path/bin/javac.exe" --release 25 -encoding UTF-8 -d out common/*.java common/crypto/*.java server/*.java client1/*.java client2/*.java tests/*.java
+& "$jdk25Path/bin/javac.exe" --release 25 -encoding UTF-8 -d out common/*.java common/crypto/*.java common/metrics/*.java server/*.java client1/*.java client2/*.java tests/*.java
 & "$jdk25Path/bin/java.exe" -cp out tests.Client2ConnectionTest
 & "$jdk25Path/bin/java.exe" -cp out tests.InsecureTextIntegrationTest
 & "$jdk25Path/bin/java.exe" -cp out tests.AesIvNonceTest
@@ -230,6 +261,9 @@ $jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.2').Path
 & "$jdk25Path/bin/java.exe" -cp out client2.EcdhLocalTest
 & "$jdk25Path/bin/java.exe" -cp out tests.MlKemKeyExchangeTest
 & "$jdk25Path/bin/java.exe" -cp out client2.MlKemLocalTest
+& "$jdk25Path/bin/java.exe" -cp out tests.TransferMatrixIntegrationTest
+& "$jdk25Path/bin/java.exe" -cp out tests.RoomRoutingIntegrationTest
+& "$jdk25Path/bin/java.exe" -cp out tests.KeyExchangeMeasurementTest
 ```
 
 Elle denemek için ayrı terminallerde `java -cp out server.Server`,
@@ -341,6 +375,76 @@ Doğrudan JDK KEM API'siyle iki yönde uyum, boyutlar, geçersiz girdiler, yeni
 kapsüller ve implicit rejection doğrulanır. `client2.MlKemLocalTest`, istemci
 kapsüllemesi ile yerel alıcı rolünü aynı süreçte çalıştırır; sürüm/sağlayıcı
 bilgisinden sonra üç `PASS` satırı üretir. Sunucu başlatmak gerekmez.
+
+## Anahtar değişimi performans ölçüm altyapısı
+
+`client2.KeyExchangeMeasurement`, gerçek sunucuya her denemede yeni TCP bağlantısı
+kurar ve DH-2048, RSA-2048, ECDH-P256, ML-KEM-768 el sıkışmalarını çalıştırır.
+Ölçümler `common.metrics` bileşenleriyle alınır. Ölçüm istemcisi ayrı bir oda
+kullanır ve uygulama metni/PDF göndermez. Başarısız el sıkışma sonuç satırı üretmez;
+araç hata vererek durur. Bu aşama ölçüm altyapısıdır; 10 tekrar ve ortalama tablosu
+hazırlama çalışması sonraki ölçüm görevine aittir.
+
+| Alan | Başlangıç, bitiş ve kapsam |
+|---|---|
+| `keygen_ms` (`keyGenerationTime`) | Asimetrik anahtar çifti üretim yordamına girişten dönüşe kadar; sağlayıcı seçimi/başlatması dahil, anahtar kodlama ve ağ beklemesi hariç |
+| İstemci `exchange_ms` (`keyExchangeTime`) | Yöntem/oda seçimi gönderilmeden hemen önce başlar, başarılı ACK okunduktan hemen sonra biter |
+| Sunucu `exchange_ms` | Yöntem/oda seçimi okunmadan hemen önce başlar, başarılı ACK flush edildikten hemen sonra biter |
+| `sent_bytes`, `received_bytes` | ObjectStream başlıklarından sonraki seçim, anahtar/kapsül, ML-KEM doğrulama zarfı ve ACK dahil TCP uygulama akışı byte sayıları |
+| `network_bytes` (`networkBytes`) | Aynı taraftaki `sent_bytes + received_bytes`; iki yön toplamı |
+
+Süreler `System.nanoTime()` farkından milisaniyeye çevrilir. `exchange_ms` kendi
+içindeki anahtar üretimini ve ağ/karşı uç beklemesini içerir; `keygen_ms` ile
+toplanmaz. TCP kurulumu, ObjectStream başlıkları ve CSV yazımı sürelerin dışındadır.
+Byte sayısı UTF/Base64 ve Java blok/uzunluk çerçevelemesini içerir; TCP/IP/Ethernet
+başlıkları, TCP ACK paketleri ve yeniden iletimler dahil değildir. Dolayısıyla
+Wireshark paket uzunluklarının toplamı olarak yorumlanmamalıdır.
+
+DH ve ECDH'de hem istemci hem sunucu asimetrik anahtar çifti üretir. RSA ve
+ML-KEM'de bu üretim sunucudadır; istemcinin `keygen_ms` değeri **0** olur.
+İstemcinin RSA AES anahtarı üretimi ve ML-KEM kapsüllemesi `exchange_ms` içinde
+kalır. RSA/ML-KEM anahtar üretimini değerlendirmek için sunucu satırı kullanılmalıdır.
+
+Önce JDK 25 seçiliyken sunucuyu ayrı terminalde ölçüm kaydı açık başlatın:
+
+```powershell
+java "-Dkriptoloji.metrics.serverCsv=docs/measurements/server.csv" "-Dkriptoloji.metrics.conditions=Sunucu PC; Ethernet; diger isler kapali" -cp out server.Server
+```
+
+Diğer terminalde dört yöntemin her biri için 3 ısınma ve 1 ölçüm alın:
+
+```powershell
+java -cp out client2.KeyExchangeMeasurement 127.0.0.1 5000 docs/measurements/client.csv 3 1 "Ayni PC; loopback; diger isler kapali"
+```
+
+Argümanlar sırasıyla sunucu adresi, port, istemci CSV yolu, algoritma başına
+ısınma sayısı, ölçüm sayısı ve koşul notudur. Taşınabilir JDK kullanılıyorsa
+`java` yerine `& "$jdk25Path/bin/java.exe"` yazın. Farklı bilgisayarlarda gerçek
+IP ve kullanılan Ethernet/Wi-Fi/topoloji bilgilerini not edin.
+
+İstemcinin `client.csv` dosyasında yalnızca `phase=MEASURED` satırları bulunur;
+ısınmalar `client.csv.warmup.csv` dosyasına `WARMUP` etiketiyle yazılır. Sunucu
+istemcinin deneme aşamasını bilmediğinden satırlarını `UNCLASSIFIED` yazar.
+Sunucu CSV'sini analiz ederken **yalnızca istemcinin MEASURED satırlarıyla aynı
+`connection_id` değerine sahip sunucu satırlarını** seçin. Böylece sunucunun
+ısınma ve diğer bağlantı kayıtları ölçüme karışmaz. İki dosyadaki aynı byte'lar
+tekrar toplanmaz; istemcinin gönderdiği sunucunun aldığıyla, aldığı da sunucunun
+gönderdiğiyle karşılaştırılır.
+
+Her satır zaman damgası, taraf, yöntem, bağlantı kimliği (istemci IP:port), oda,
+üç ölçüm, Java sürümü, işletim sistemi/mimari, CPU tanımı, mantıksal işlemci sayısı,
+sağlayıcı sürümleri ve koşul notunu içerir. Sayaçlar her bağlantıda sıfırlanır.
+CSV'ler UTF-8 ve noktalı ondalık kullanır; var olan uygun başlıklı dosyaya eklenir,
+farklı başlıklı dosya reddedilir. Ayrı deneyler için yeni dosya adları kullanın.
+Karşılaştırmalarda aynı donanım, güç/ağ koşulları, sürümler ve ısınma sayısı
+korunmalıdır; otomatik ortam bilgileri koşul notunun yerini tutmaz.
+
+`KeyExchangeMeasurementTest`, geçici sunucuda algoritma başına 1 ısınma ve 1
+ölçümle istemci/sunucu sayaçlarının eşleşmesini, taraflara göre anahtar üretim
+sürelerini, CSV kaçışını ve başarısız ACK'nin sonuç üretmediğini doğrular.
+`RoomRoutingIntegrationTest` oda ayrımı ve grup yayınına, `TransferMatrixIntegrationTest`
+ise beş modda çift yönlü metin/PDF aktarımına bakar. Bu testler kendi rastgele
+portlarını kullanır ve ölçüm dosyalarını geçici dizinde tutar.
 
 ## 🌐 Yerel Ağ (LAN) Üzerinde Bağlantı ve Güvenlik Duvarı Ayarları
 

@@ -1,5 +1,6 @@
 package client1;
 
+import common.ChatRoom;
 import common.FileTransfer;
 import common.FileTransferReceiver;
 import common.FileTransferSender;
@@ -33,6 +34,7 @@ public class Client1 extends JFrame {
 
     private final JTextField txtIp = new JTextField("127.0.0.1", 10);
     private final JTextField txtPort = new JTextField("5000", 5);
+    private final JTextField txtRoom = new JTextField(ChatRoom.DEFAULT_NAME, 12);
     private final JComboBox<ConnectionMode> cmbConnectionMode = new JComboBox<>(ConnectionMode.values());
     private final JComboBox<CryptoMode> cmbCryptoMode = new JComboBox<>(CryptoMode.values());
     private final JPasswordField txtPassphrase = new JPasswordField(12);
@@ -75,6 +77,9 @@ public class Client1 extends JFrame {
         JPanel keyExchangeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 3));
         keyExchangeRow.add(new JLabel("Bağlantı modu:"));
         keyExchangeRow.add(cmbConnectionMode);
+        keyExchangeRow.add(new JLabel("Oda:"));
+        keyExchangeRow.add(txtRoom);
+        txtRoom.setToolTipText("Konuşmak için diğer istemcilerle aynı oda adını girin.");
         JPanel securityRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 3));
         securityRow.add(new JLabel("Ek metin şifrelemesi:")); securityRow.add(cmbCryptoMode);
         securityRow.add(new JLabel("Ortak parola:")); securityRow.add(txtPassphrase);
@@ -118,6 +123,7 @@ public class Client1 extends JFrame {
 
     private void setStatus(String text, Color color) {
         lblStatus.setText(text);
+        lblStatus.setToolTipText(text);
         lblStatus.setForeground(color);
     }
 
@@ -126,6 +132,14 @@ public class Client1 extends JFrame {
         String host = txtIp.getText().trim(); int port;
         try { port = Integer.parseInt(txtPort.getText().trim()); if (host.isBlank() || port < 1 || port > 65535) throw new IllegalArgumentException(); }
         catch (IllegalArgumentException e) { JOptionPane.showMessageDialog(this, "Sunucu adresi ve 1-65535 arasında port girin.", "Bağlantı bilgisi", JOptionPane.ERROR_MESSAGE); return; }
+        String roomName;
+        try {
+            roomName = ChatRoom.normalizeName(txtRoom.getText());
+            txtRoom.setText(roomName);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Oda adı", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         CryptoMode mode = (CryptoMode) cmbCryptoMode.getSelectedItem();
         ConnectionMode connectionMode = selectedConnectionMode();
         String password = new String(txtPassphrase.getPassword());
@@ -143,7 +157,8 @@ public class Client1 extends JFrame {
                 ObjectInputStream openedIn = new ObjectInputStream(pendingSocket.getInputStream());
 
                 // İki istemci aynı ortak protokolle Güvensiz Mod veya 4 güvenli yöntemden birini açar.
-                byte[] openedSessionKey = SessionHandshake.connect(openedIn, openedOut, "Client1", connectionMode);
+                byte[] openedSessionKey = SessionHandshake.connect(openedIn, openedOut, "Client1",
+                        connectionMode, roomName);
 
                 pendingSocket.setSoTimeout(0);
                 SwingUtilities.invokeLater(() -> append("[Sistem] " + connectionMode.sessionSummary() + " oturumu ACK ile tamamlandı."));
@@ -153,10 +168,10 @@ public class Client1 extends JFrame {
                     if (closing) { connecting = false; try { readySocket.close(); } catch (IOException ignored) { } return; }
                     connecting = false; socket = readySocket; out = openedOut; in = openedIn;
                     sessionKey = openedSessionKey; activeConnectionMode = connectionMode; activeMode = mode; activePassword = password; connected = true;
-                    setStatus("Oturum: Aktif (" + host + ":" + port + ") | Yöntem: "
+                    setStatus("Oda: " + roomName + " | Oturum: Aktif (" + host + ":" + port + ") | Yöntem: "
                                     + connectionMode.sessionSummary() + " | Ek metin: " + mode,
                             connectionMode.isSecure() ? COLOR_SECURE : COLOR_INSECURE);
-                    append("[Sistem] Sunucuya bağlandı: " + host + ":" + port);
+                    append("[Sistem] Sunucuya bağlandı: " + host + ":" + port + " | Oda: " + roomName);
                     updateControls(); Thread.startVirtualThread(this::receiveMessages);
                 });
                 pendingSocket = null;
@@ -203,7 +218,8 @@ public class Client1 extends JFrame {
         String frame;
         try {
             String applicationFrame = SecureFrameCodec.encode(
-                    new Message(MessageType.TEXT, "Client1", "Client2", text, null), activeMode, activePassword);
+                    // Oda yayını: tek bir Client2 yerine aynı odadaki diğer istemciler alır.
+                    new Message(MessageType.TEXT, "Client1", null, text, null), activeMode, activePassword);
             frame = wrapSessionFrame(applicationFrame);
         } catch (IOException | RuntimeException e) { append("[Hata] " + e.getMessage()); return; }
         try {
@@ -260,7 +276,7 @@ public class Client1 extends JFrame {
             java.util.concurrent.atomic.AtomicBoolean started = new java.util.concurrent.atomic.AtomicBoolean();
             try {
                 FileTransfer.Start metadata = FileTransferSender.inspect(path);
-                FileTransferSender.send(path, metadata, "Client1", "Client2", packet -> {
+                FileTransferSender.send(path, metadata, "Client1", null, packet -> {
                     started.set(true);
                     String applicationFrame = SecureFrameCodec.encode(packet);
                     writeFrame(wrapSessionFrame(applicationFrame));
@@ -291,6 +307,8 @@ public class Client1 extends JFrame {
         btnConnect.setEnabled(!connected && !connecting); btnDisconnect.setEnabled(connected);
         txtIp.setEditable(!connected && !connecting);
         txtPort.setEditable(!connected && !connecting);
+        // Oda değişikliği için bağlantı kesilir; yarım PDF başka odaya taşınmaz.
+        txtRoom.setEditable(!connected && !connecting);
         cmbConnectionMode.setEnabled(!connected && !connecting);
         cmbCryptoMode.setEnabled(!connected && !connecting);
         txtPassphrase.setEditable(!connected && !connecting);

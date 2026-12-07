@@ -234,7 +234,8 @@ public final class Client2ConnectionTest {
             try (FileTransferReceiver receiver = new FileTransferReceiver()) {
                 Message first = SecureFrameCodec.decode(AesSessionFrameCodec.decode(in.readUTF(), key));
                 check(first.type() == MessageType.FILE_START, "START eksik");
-                check("Client2".equals(first.senderId()) && "Client1".equals(first.targetId()), "Kimlik eksik");
+                check("Client2".equals(first.senderId()) && first.targetId() == null,
+                        "PDF göndereni veya oda yayını hedefi hatalı");
                 receiver.start((FileTransfer.Start) first.payload());
                 int chunks = 0;
                 while (true) {

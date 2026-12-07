@@ -55,7 +55,13 @@ public final class SecureFrameCodec {
 
         Byte binaryKind = BINARY_KEY_KINDS.get(message.type());
         if (binaryKind != null) {
-            return encodeBinary(binaryKind, message, out -> writeByteArray(out, (byte[]) message.payload()));
+            return encodeBinary(binaryKind, message, out -> {
+                writeByteArray(out, (byte[]) message.payload());
+                // Oda, yöntem byte'larının ardından taşınır; anahtar paketleri değişmez.
+                if (message.type() == MessageType.KEY_EXCHANGE_INIT && message.roomName() != null) {
+                    out.writeUTF(message.roomName());
+                }
+            });
         }
         if (message.type() == MessageType.HANDSHAKE_SUCCESS || message.type() == MessageType.HANDSHAKE_FAILED)
             return encodeBinary(message.type() == MessageType.HANDSHAKE_SUCCESS ? (byte) 9 : (byte) 10,
@@ -119,7 +125,7 @@ public final class SecureFrameCodec {
                 String sender = readNullable(in), target = readNullable(in);
                 MessageType binaryType = BINARY_KIND_TYPES.get(kind);
                 Message result = binaryType != null
-                        ? new Message(binaryType, sender, target, readByteArray(in), null)
+                        ? readBinaryMessage(in, binaryType, sender, target)
                         : switch (kind) {
                             case 1 -> new Message(MessageType.FILE_START, sender, target, new FileTransfer.Start(readUuid(in), in.readUTF(), in.readLong()), null);
                             case 2 -> {
@@ -220,6 +226,15 @@ public final class SecureFrameCodec {
     private static String readNullable(DataInputStream in) throws IOException { String v = in.readUTF(); return v.isEmpty() ? null : v; }
     private static void writeUuid(DataOutputStream out, java.util.UUID id) throws IOException { out.writeLong(id.getMostSignificantBits()); out.writeLong(id.getLeastSignificantBits()); }
     private static java.util.UUID readUuid(DataInputStream in) throws IOException { return new java.util.UUID(in.readLong(), in.readLong()); }
+    private static Message readBinaryMessage(DataInputStream in, MessageType type,
+            String sender, String target) throws IOException {
+        byte[] payload = readByteArray(in);
+        // Oda alanı olmayan eski seçim paketleri varsayılan odaya katılabilir.
+        String roomName = type == MessageType.KEY_EXCHANGE_INIT && in.available() > 0
+                ? in.readUTF() : null;
+        return new Message(type, sender, target, payload, null, roomName);
+    }
+
     private static void writeByteArray(DataOutputStream out, byte[] value) throws IOException {
         if (value == null || value.length > 4096) throw new IOException("Anahtar paketi geçersiz.");
         out.writeInt(value.length); out.write(value);

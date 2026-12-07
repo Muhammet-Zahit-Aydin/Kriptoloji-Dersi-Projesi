@@ -1,5 +1,6 @@
 package client2;
 
+import common.ChatRoom;
 import common.FileTransfer;
 import common.FileTransferReceiver.ReceivedFile;
 import common.FileTransferSender;
@@ -56,6 +57,7 @@ public class Client2 extends JFrame {
     // Bağlantı kurulurken yöntem seçilir; açık oturumun yöntemi sonradan değişmez.
     private final JTextField txtIp = new JTextField("127.0.0.1", 12);
     private final JTextField txtPort = new JTextField("5000", 5);
+    private final JTextField txtRoom = new JTextField(ChatRoom.DEFAULT_NAME, 14);
     private final JComboBox<ConnectionMode> cmbConnectionMode = new JComboBox<>(ConnectionMode.values());
     private final JComboBox<CryptoMode> cmbCryptoMode = new JComboBox<>(CryptoMode.values());
     private final javax.swing.JPasswordField txtPassphrase = new javax.swing.JPasswordField(12);
@@ -119,6 +121,11 @@ public class Client2 extends JFrame {
         securityControls.add(txtPassphrase);
 
         controls.add(networkControls, BorderLayout.NORTH);
+        JPanel roomControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        roomControls.add(new JLabel("Oda:"));
+        roomControls.add(txtRoom);
+        roomControls.add(new JLabel("Aynı oda adını seçen istemciler birlikte konuşur."));
+        controls.add(roomControls, BorderLayout.CENTER);
         JPanel securityPanel = new JPanel(new BorderLayout(0, 4));
         securityPanel.add(securityControls, BorderLayout.NORTH);
         securityPanel.add(lblSecurityHint, BorderLayout.SOUTH);
@@ -260,6 +267,14 @@ public class Client2 extends JFrame {
             return;
         }
 
+        String roomName;
+        try {
+            roomName = ChatRoom.normalizeName(txtRoom.getText());
+            txtRoom.setText(roomName);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Oda adı", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         CryptoMode mode = (CryptoMode) cmbCryptoMode.getSelectedItem();
         ConnectionMode connectionMode = selectedConnectionMode();
         String password = new String(txtPassphrase.getPassword());
@@ -273,7 +288,8 @@ public class Client2 extends JFrame {
         SessionListener listener = new SessionListener();
         Thread.startVirtualThread(() -> {
             try {
-                Client2Connection opened = Client2Connection.connect(host, port, listener, mode, password, connectionMode);
+                Client2Connection opened = Client2Connection.connect(host, port, listener,
+                        mode, password, connectionMode, roomName);
                 SwingUtilities.invokeLater(() -> {
                     connecting = false;
                     if (windowClosed) {
@@ -283,9 +299,10 @@ public class Client2 extends JFrame {
                     connection = opened;
                     listener.session = opened;
                     StatusTone tone = connectionMode.isSecure() ? StatusTone.SECURE : StatusTone.INSECURE;
-                    setStatus("Aktif (" + host + ":" + port + ") | Yöntem: " + connectionMode.sessionSummary()
+                    setStatus("Oda: " + roomName + " | Aktif (" + host + ":" + port + ") | Yöntem: " + connectionMode.sessionSummary()
                             + " | Ek metin: " + mode, tone);
-                    append(txtIncoming, "[Sunucu] " + connectionMode.sessionSummary() + " oturumu ACK ile kuruldu. Ek metin: " + mode);
+                    append(txtIncoming, "[Sunucu] Oda: " + roomName + " | "
+                            + connectionMode.sessionSummary() + " oturumu ACK ile kuruldu. Ek metin: " + mode);
                     updateControls();
                     opened.startReceiving();
                     txtMessage.requestFocusInWindow();
@@ -563,6 +580,8 @@ public class Client2 extends JFrame {
         btnDisconnect.setEnabled(connected);
         txtIp.setEditable(!connecting && !connected);
         txtPort.setEditable(!connecting && !connected);
+        // Oda oturuma aittir; değiştirmek için bağlantı yeniden kurulur.
+        txtRoom.setEditable(!connecting && !connected);
         cmbConnectionMode.setEnabled(!connecting && !connected);
         cmbCryptoMode.setEnabled(!connecting && !connected);
         txtPassphrase.setEditable(!connecting && !connected);
@@ -576,6 +595,7 @@ public class Client2 extends JFrame {
 
     private void setStatus(String text, StatusTone tone) {
         lblStatus.setText(text);
+        lblStatus.setToolTipText(text);
         lblStatus.setForeground(tone.color);
     }
 

@@ -1,5 +1,6 @@
 package server;
 
+import common.ChatRoom;
 import common.FileTransfer;
 import common.FileTransferReceiver;
 import common.Message;
@@ -8,6 +9,9 @@ import common.SecureFrameCodec;
 import common.crypto.AesSessionFrameCodec;
 import common.crypto.ConnectionMode;
 import common.crypto.KeyExchangeRegistry;
+import common.metrics.CountingStreams;
+import common.metrics.HandshakeMetrics;
+import common.metrics.MeasurementCsv;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -30,13 +34,16 @@ public final class Server {
         final Socket socket;
         final ObjectOutputStream out;
         final String clientId;
+        final String roomName;
         final ConnectionMode mode;
         final byte[] key;
 
-        Session(Socket socket, ObjectOutputStream out, String clientId, ConnectionMode mode, byte[] key) {
+        Session(Socket socket, ObjectOutputStream out, String clientId, String roomName,
+                ConnectionMode mode, byte[] key) {
             this.socket = socket;
             this.out = out;
             this.clientId = clientId;
+            this.roomName = roomName;
             this.mode = mode;
             this.key = key == null ? null : key.clone();
         }
@@ -85,19 +92,39 @@ public final class Server {
 
     private static void handleClient(Socket socket) {
         Session session = null;
-        try (socket;
-             FileTransferReceiver files = new FileTransferReceiver();
-             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream())) {
-            out.flush();
-            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-
-            Session pending = completeHandshake(socket, out, in);
-            if (pending == null) return;
-            socket.setSoTimeout(0);
-            clients.add(pending);
-            session = pending;
-            System.out.println("[BAĞLANDI] " + session.clientId + " | " + session.mode.sessionSummary()
-                    + " | " + socket.getRemoteSocketAddress());
+        try (socket; FileTransferReceiver files = new FileTransferReceiver()) {
+            socket.setSoTimeout(5000);
+            CountingStreams streams = new CountingStreams(socket);
+            ObjectOutputStream out = streams.output();
+            ObjectInputStream in = streams.input();
+            String metricsPath = System.getProperty(MeasurementCsv.SERVER_PATH_PROPERTY);
+            MeasurementCsv.Sample sample = null;
+            try (HandshakeMetrics metrics = HandshakeMetrics.begin()) {
+                session = completeHandshake(socket, out, in);
+                socket.setSoTimeout(0);
+                // Diğer gönderimler aynı kilitte ACK'yi bekler; ilk çerçeve daima ACK olur.
+                synchronized (out) {
+                    clients.add(session);
+                    sendHandshakeResult(out, true);
+                    metrics.finish();
+                    if (metricsPath != null && !metricsPath.isBlank()) {
+                        // İlk uygulama verisi çıkmadan sayaçların el sıkışma anlık görüntüsü alınır.
+                        sample = MeasurementCsv.capture("server", "UNCLASSIFIED", session.mode,
+                                session.roomName, socket, streams, metrics);
+                    }
+                }
+            }
+            if (sample != null) {
+                try {
+                    MeasurementCsv.append(Path.of(metricsPath), sample,
+                            System.getProperty(MeasurementCsv.CONDITIONS_PROPERTY, "unspecified"));
+                } catch (IOException | java.nio.file.InvalidPathException e) {
+                    // Ölçüm dosyası sorunu başarıyla kurulmuş sohbet oturumunu düşürmez.
+                    System.err.println("[ÖLÇÜM YAZILAMADI] " + e.getMessage());
+                }
+            }
+            System.out.println("[BAĞLANDI] İstemci: " + session.clientId + " | Oda: " + session.roomName
+                    + " | " + session.mode.sessionSummary() + " | Adres: " + socket.getRemoteSocketAddress());
 
             while (true) {
                 String wireFrame = in.readUTF();
@@ -107,7 +134,11 @@ public final class Server {
                 relay(applicationFrame, message, session);
             }
         } catch (IOException | RuntimeException e) {
-            System.out.println("[BAĞLANTI KAPANDI] " + socket.getRemoteSocketAddress() + " | " + e.getMessage());
+            String identity = session == null ? "Kimlik belirlenemedi"
+                    : "İstemci: " + session.clientId + " | Oda: " + session.roomName;
+            String reason = e.getMessage() == null ? "İstemci bağlantıyı kapattı." : e.getMessage();
+            System.out.println("[BAĞLANTI KAPANDI] " + identity + " | Adres: "
+                    + socket.getRemoteSocketAddress() + " | " + reason);
         } finally {
             if (session != null) clients.remove(session);
         }
@@ -124,14 +155,14 @@ public final class Server {
                 throw new IOException("Bağlantı modu ve istemci kimliği gerekli.");
             }
             ConnectionMode mode = ConnectionMode.fromWireBytes(modeBytes);
+            String roomName = selection.roomName() == null ? ChatRoom.DEFAULT_NAME
+                    : ChatRoom.normalizeName(selection.roomName());
             byte[] key = mode.isSecure()
                     ? KeyExchangeRegistry.get(mode.keyExchangeMethod())
                             .performServerHandshake(in, out, selection.senderId())
                     : null;
 
-            sendHandshakeResult(out, true);
-            System.out.println("[OTURUM] " + selection.senderId() + " | " + mode.sessionSummary());
-            return new Session(socket, out, selection.senderId(), mode, key);
+            return new Session(socket, out, selection.senderId(), roomName, mode, key);
         } catch (Exception e) {
             try { sendHandshakeResult(out, false); } catch (IOException ignored) { }
             if (e instanceof IOException io) throw io;
@@ -165,7 +196,8 @@ public final class Server {
 
     private static void relay(String applicationFrame, Message message, Session sender) throws IOException {
         for (Session recipient : clients) {
-            if (recipient == sender) continue;
+            // Oturumun odası, parola korumalı metin ve PDF dahil her çerçeveyi sınırlar.
+            if (recipient == sender || !sender.roomName.equals(recipient.roomName)) continue;
             if (message != null && message.targetId() != null && !message.targetId().equals(recipient.clientId)) continue;
             recipient.send(applicationFrame);
         }

@@ -3,6 +3,7 @@ package common.crypto;
 import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
+import common.metrics.HandshakeMetrics;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -28,7 +29,7 @@ public final class DhKeyExchangeStrategy implements KeyExchangeStrategy {
             }
 
             PublicKey serverPublicKey = DiffieHellmanUtils.getPublicKeyFromBytes(encodedPublicKey);
-            KeyPair clientKeys = DiffieHellmanUtils.generateDHKeyPair();
+            KeyPair clientKeys = HandshakeMetrics.keyGeneration(DiffieHellmanUtils::generateDHKeyPair);
             sharedSecret = DiffieHellmanUtils.computeSharedSecret(clientKeys.getPrivate(), serverPublicKey);
             byte[] sessionKey = DiffieHellmanUtils.deriveAes128Key(sharedSecret).getEncoded();
 
@@ -53,7 +54,7 @@ public final class DhKeyExchangeStrategy implements KeyExchangeStrategy {
             throws IOException {
         byte[] sharedSecret = null;
         try {
-            KeyPair serverKeys = DiffieHellmanUtils.generateDHKeyPair();
+            KeyPair serverKeys = HandshakeMetrics.keyGeneration(DiffieHellmanUtils::generateDHKeyPair);
             out.writeUTF(SecureFrameCodec.encode(new Message(
                     MessageType.DH_PUB_KEY_EXCHANGE,
                     serverKeys.getPublic().getEncoded())));

@@ -3,6 +3,7 @@ package common.crypto;
 import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
+import common.metrics.HandshakeMetrics;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -51,7 +52,10 @@ public final class RsaKeyExchangeStrategy implements KeyExchangeStrategy {
             throws IOException {
         try {
             RsaCryptoService rsa = new RsaCryptoService();
-            rsa.generateKeyPair();
+            HandshakeMetrics.keyGeneration(() -> {
+                rsa.generateKeyPair();
+                return rsa;
+            });
             out.writeUTF(SecureFrameCodec.encode(new Message(
                     MessageType.RSA_PUB_KEY_EXCHANGE,
                     rsa.getPublicKeyAsBase64().getBytes(StandardCharsets.UTF_8))));

@@ -3,6 +3,7 @@ package common.crypto;
 import common.Message;
 import common.MessageType;
 import common.SecureFrameCodec;
+import common.metrics.HandshakeMetrics;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -28,7 +29,7 @@ public final class EcdhKeyExchangeStrategy implements KeyExchangeStrategy {
             }
 
             PublicKey serverPublicKey = EcdhUtils.getPublicKeyFromBytes(encodedPublicKey);
-            KeyPair clientKeys = EcdhUtils.generateKeyPair();
+            KeyPair clientKeys = HandshakeMetrics.keyGeneration(EcdhUtils::generateKeyPair);
             sharedSecret = EcdhUtils.computeSharedSecret(clientKeys.getPrivate(), serverPublicKey);
             byte[] sessionKey = EcdhUtils.deriveAes128Key(sharedSecret).getEncoded();
 
@@ -53,7 +54,7 @@ public final class EcdhKeyExchangeStrategy implements KeyExchangeStrategy {
             throws IOException {
         byte[] sharedSecret = null;
         try {
-            KeyPair serverKeys = EcdhUtils.generateKeyPair();
+            KeyPair serverKeys = HandshakeMetrics.keyGeneration(EcdhUtils::generateKeyPair);
             out.writeUTF(SecureFrameCodec.encode(new Message(
                     MessageType.ECDH_PUB_KEY_EXCHANGE,
                     serverKeys.getPublic().getEncoded())));

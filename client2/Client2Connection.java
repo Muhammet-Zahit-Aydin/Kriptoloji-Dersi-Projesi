@@ -1,5 +1,6 @@
 package client2;
 
+import common.ChatRoom;
 import common.FileTransfer;
 import common.FileTransferReceiver;
 import common.FileTransferSender;
@@ -91,8 +92,15 @@ public final class Client2Connection implements AutoCloseable {
     /** Başarılı oturum seçimi ve ACK tamamlanmadan kullanılabilir bağlantı dönmez. */
     public static Client2Connection connect(String host, int port, Listener listener,
             CryptoMode mode, String password, ConnectionMode connectionMode) throws IOException {
+        return connect(host, port, listener, mode, password, connectionMode, ChatRoom.DEFAULT_NAME);
+    }
+
+    /** Arayüzde seçilen oda ortak oturum protokolüyle sunucuya iletilir. */
+    public static Client2Connection connect(String host, int port, Listener listener,
+            CryptoMode mode, String password, ConnectionMode connectionMode, String roomName) throws IOException {
         Objects.requireNonNull(listener, "listener");
         Objects.requireNonNull(connectionMode, "Bağlantı modu gerekli.");
+        String selectedRoom = ChatRoom.normalizeName(roomName);
         if (host == null || host.isBlank()) {
             throw new IllegalArgumentException("Sunucu IP/adresi boş olamaz.");
         }
@@ -113,7 +121,7 @@ public final class Client2Connection implements AutoCloseable {
             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
             ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-            byte[] sessionKey = SessionHandshake.connect(in, out, CLIENT_ID, connectionMode);
+            byte[] sessionKey = SessionHandshake.connect(in, out, CLIENT_ID, connectionMode, selectedRoom);
 
             socket.setSoTimeout(0);
             return new Client2Connection(socket, out, in, listener, selected, password, connectionMode, sessionKey);
@@ -145,7 +153,8 @@ public final class Client2Connection implements AutoCloseable {
 
         String frame;
         try {
-            Message message = new Message(MessageType.TEXT, CLIENT_ID, "Client1", text, null);
+            // Boş hedef, aynı odadaki diğer bağlantılara yayın anlamına gelir.
+            Message message = new Message(MessageType.TEXT, CLIENT_ID, null, text, null);
             String applicationFrame = SecureFrameCodec.encode(message, cryptoMode, password);
             frame = wrapSessionFrame(applicationFrame);
         } catch (IllegalArgumentException e) {
@@ -167,7 +176,7 @@ public final class Client2Connection implements AutoCloseable {
         AtomicBoolean started = new AtomicBoolean();
         try {
             FileTransfer.Start metadata = FileTransferSender.inspect(path);
-            FileTransferSender.send(path, metadata, CLIENT_ID, "Client1", message -> {
+            FileTransferSender.send(path, metadata, CLIENT_ID, null, message -> {
                 started.set(true);
                 String applicationFrame = SecureFrameCodec.encode(message);
                 writeFrame(wrapSessionFrame(applicationFrame));
