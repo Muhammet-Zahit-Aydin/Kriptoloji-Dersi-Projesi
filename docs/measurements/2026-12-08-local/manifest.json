@@ -1,0 +1,85 @@
+{
+  "date_local": "2026-12-08",
+  "timezone": "Europe/Istanbul",
+  "source_commit": "3d379f90d9585ecbb4b3b3b3d078d2143dc8a89c",
+  "measurement_implementation_changed": false,
+  "topology": "Separate client and server JVMs on one Windows host, IPv4 loopback",
+  "server_endpoint": "127.0.0.1:51000",
+  "first_warmup_utc": "2026-12-08T20:02:39.299976700Z",
+  "last_measurement_utc": "2026-12-08T20:02:41.287636900Z",
+  "client_measured_rows": 40,
+  "client_warmup_rows": 12,
+  "server_unclassified_rows": 52,
+  "paired_rows": 40,
+  "average_rows": 4,
+  "measured_per_method": {
+    "DH-2048": 10,
+    "RSA-2048": 10,
+    "ECDH-P256": 10,
+    "ML-KEM-768": 10
+  },
+  "warmups_per_method": {
+    "DH-2048": 3,
+    "RSA-2048": 3,
+    "ECDH-P256": 3,
+    "ML-KEM-768": 3
+  },
+  "warmups_excluded": true,
+  "server_reconnect_warning_count": 9,
+  "validation": [
+    "All 40 client samples paired with server by method, room and client endpoint",
+    "Client sent == server received and client received == server sent for every sample",
+    "All five metric means independently recomputed using Python Decimal",
+    "PowerShell summary rejects missing sample, warmup phase, duplicate connection, missing server match, byte mismatch and negative time"
+  ],
+  "summary_script": {
+    "path": "scripts/Summarize-KeyExchangeMeasurements.ps1",
+    "sha256": "e87666cdb6956a7fe1767cc7ce4f4e80f949081e29971a4aba249aef6c2a6beb"
+  },
+  "files": {
+    "averages.csv": {
+      "bytes": 447,
+      "sha256": "cc29b4447a1a4c6c03b05a97bc79e564883076ca3fb05cb075a5d9116339093c"
+    },
+    "averages.md": {
+      "bytes": 506,
+      "sha256": "0238de1a702f18d2942902fed9f855197e41cfbd2ef24009f5a732a27202f393"
+    },
+    "client.csv": {
+      "bytes": 25770,
+      "sha256": "7e48786c85f99656d889e669cc3acf6413751c4cb5a089f19a589ea190f03dc8"
+    },
+    "client.csv.warmup.csv": {
+      "bytes": 7821,
+      "sha256": "e30d36d5c2871cf51728fb7dc8a56faa01db839d7b6e2a96a5040a9b5be23f5b"
+    },
+    "client.log": {
+      "bytes": 2840,
+      "sha256": "f4c41abcdb66e21a885da410f31270bd1408e59fbef5914a690b4d1157ba1d41"
+    },
+    "hardware.json": {
+      "bytes": 250,
+      "sha256": "9bf75ca8593efe867ae0589c635d6401b7a6fe63ac9766ddc9757049e0640635"
+    },
+    "port.txt": {
+      "bytes": 5,
+      "sha256": "9c978dcb04837772fa07f07e3c1a8ccb8aa4b7bb175a9e96b8f1ccb0c71f474a"
+    },
+    "raw.csv": {
+      "bytes": 7645,
+      "sha256": "67be6f44b1abe967f274d290b89a9661bcf9647567ffcef0371d7bfb17484718"
+    },
+    "README.md": {
+      "bytes": 9184,
+      "sha256": "960ef7c0590331f493654192becd4f7c7b412dcce9ff584907ac69972964be2f"
+    },
+    "server.csv": {
+      "bytes": 30876,
+      "sha256": "88886774d55ced18384fc30e2d9101a18dc18cd3a3ed7dd12c497aa2a8e9f8e4"
+    },
+    "server.log": {
+      "bytes": 16551,
+      "sha256": "1360c692e0f4725a4100cfcf61d749a3c1705f1f8dbeb89eaaf6290686e8f705"
+    }
+  }
+}

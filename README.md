@@ -382,8 +382,9 @@ bilgisinden sonra üç `PASS` satırı üretir. Sunucu başlatmak gerekmez.
 kurar ve DH-2048, RSA-2048, ECDH-P256, ML-KEM-768 el sıkışmalarını çalıştırır.
 Ölçümler `common.metrics` bileşenleriyle alınır. Ölçüm istemcisi ayrı bir oda
 kullanır ve uygulama metni/PDF göndermez. Başarısız el sıkışma sonuç satırı üretmez;
-araç hata vererek durur. Bu aşama ölçüm altyapısıdır; 10 tekrar ve ortalama tablosu
-hazırlama çalışması sonraki ölçüm görevine aittir.
+araç hata vererek durur. Dört yöntemin 10'ar tekrarı, 40 ham kayıt, ortalama tablosu,
+deney koşulları ve kuantum dayanıklılığı yorumu
+[8 Aralık 2026 ölçüm raporunda](docs/measurements/2026-12-08-local/README.md) bulunur.
 
 | Alan | Başlangıç, bitiş ve kapsam |
 |---|---|
@@ -445,6 +446,18 @@ sürelerini, CSV kaçışını ve başarısız ACK'nin sonuç üretmediğini do�
 `RoomRoutingIntegrationTest` oda ayrımı ve grup yayınına, `TransferMatrixIntegrationTest`
 ise beş modda çift yönlü metin/PDF aktarımına bakar. Bu testler kendi rastgele
 portlarını kullanır ve ölçüm dosyalarını geçici dizinde tutar.
+
+10'ar ölçüm içeren istemci/sunucu CSV'lerinden ortalamaları yeniden üretmek için:
+
+```powershell
+& './scripts/Summarize-KeyExchangeMeasurements.ps1' -ClientCsv 'docs/measurements/2026-12-08-local/client.csv' -ServerCsv 'docs/measurements/2026-12-08-local/server.csv' -OutputDirectory 'docs/measurements/2026-12-08-local'
+```
+
+Betik ısınmaların sonuca karışmadığını, her yöntemde tam 10 kayıt bulunduğunu,
+bağlantıların tekil olduğunu ve istemci/sunucu byte sayaçlarının eşleştiğini kontrol
+eder. Eşleşmiş 40 gözlem `raw.csv`, dört aritmetik ortalama `averages.csv` ve
+`averages.md` olarak yazılır. Özgün kaynak CSV'ler korunur. Süreler iki uçta ayrı
+gösterilir; RSA/ML-KEM istemcisinin üretim süresindeki geçerli sıfırlar korunur.
 
 ## 🌐 Yerel Ağ (LAN) Üzerinde Bağlantı ve Güvenlik Duvarı Ayarları
 

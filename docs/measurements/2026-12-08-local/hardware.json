@@ -1,0 +1,8 @@
+{
+  "Cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "PhysicalCores": 10,
+  "LogicalProcessors": 16,
+  "RamBytes": 33965936640,
+  "CpuLoadPercent": 10,
+  "PowerPlan": "Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)"
+}

@@ -1,0 +1,113 @@
+[23:02:39.319] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51001
+[23:02:39.322] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51001 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.350] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51002
+[23:02:39.350] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51002 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.381] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51003
+[23:02:39.383] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51003 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.414] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51004
+[23:02:39.414] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51004 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.441] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51005
+[23:02:39.441] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51005 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.466] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51006
+[23:02:39.466] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51006 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.491] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51007
+[23:02:39.491] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51007 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.515] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51008
+[23:02:39.515] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51008 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.538] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51009
+[23:02:39.538] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51009 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.559] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51010
+[23:02:39.559] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51010 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.580] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51011
+[23:02:39.580] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51011 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.604] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51012
+[23:02:39.605] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51012 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.627] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=DH-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51013
+[23:02:39.627] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51013 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.781] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51014
+[23:02:39.781] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51014 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.877] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51016
+[23:02:39.877] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51016 | Neden=İstemci bağlantıyı kapattı.
+[23:02:39.949] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51017
+[23:02:39.950] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51017 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.062] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51018
+[23:02:40.062] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51018 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.121] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51019
+[23:02:40.122] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51019 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.193] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51020
+[23:02:40.193] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51020 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.255] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51021
+[23:02:40.255] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51021 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.380] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51022
+[23:02:40.380] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51022 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.545] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51024
+[23:02:40.545] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51024 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.598] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51025
+[23:02:40.598] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51025 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.650] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51026
+[23:02:40.650] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51026 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.725] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51027
+[23:02:40.725] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51027 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.904] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=RSA-2048 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:51028
+[23:02:40.905] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:51028 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.985] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54030
+[23:02:40.985] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54030 | Neden=İstemci bağlantıyı kapattı.
+[23:02:40.993] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54031
+[23:02:40.994] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54031 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.005] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54032
+[23:02:41.005] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54032 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.020] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54033
+[23:02:41.020] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54033 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.028] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54034
+[23:02:41.028] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54034 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.042] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54035
+[23:02:41.042] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54035 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.053] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54036
+[23:02:41.054] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54036 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.065] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54037
+[23:02:41.066] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54037 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.080] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54038
+[23:02:41.080] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54038 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.091] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54039
+[23:02:41.091] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54039 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.102] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.104] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54040
+[23:02:41.104] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54040 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.116] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54041
+[23:02:41.116] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54041 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.130] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ECDH-P256 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54042
+[23:02:41.130] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54042 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.151] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54043
+[23:02:41.152] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54043 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.165] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54044
+[23:02:41.166] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54044 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.180] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54045
+[23:02:41.180] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54045 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.193] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54046
+[23:02:41.193] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54046 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.204] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.206] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54047
+[23:02:41.206] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54047 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.215] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.219] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54048
+[23:02:41.219] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54048 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.227] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.231] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54049
+[23:02:41.231] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54049 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.239] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.243] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54050
+[23:02:41.243] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54050 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.249] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.256] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54051
+[23:02:41.256] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54051 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.260] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.265] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54052
+[23:02:41.265] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54052 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.271] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.277] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54053
+[23:02:41.278] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54053 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.281] [WARN ] [YENİDEN_BAĞLANTI] Eski oturum kapatılıyor | İstemci=Client2 | EskiOda=Olcum-e5e3012b-1f7 -> YeniOda=Olcum-e5e3012b-1f7
+[23:02:41.288] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54054
+[23:02:41.288] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54054 | Neden=İstemci bağlantıyı kapattı.
+[23:02:41.301] [INFO ] [BAĞLANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Mod=ML-KEM-768 + AES-128-GCM (Şifreli Oturum) | Adres=/127.0.0.1:54055
+[23:02:41.302] [INFO ] [KAPANDI] İstemci=Client2 | Oda=Olcum-e5e3012b-1f7 | Adres=/127.0.0.1:54055 | Neden=İstemci bağlantıyı kapattı.
