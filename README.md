@@ -459,6 +459,12 @@ eder. Eşleşmiş 40 gözlem `raw.csv`, dört aritmetik ortalama `averages.csv` 
 `averages.md` olarak yazılır. Özgün kaynak CSV'ler korunur. Süreler iki uçta ayrı
 gösterilir; RSA/ML-KEM istemcisinin üretim süresindeki geçerli sıfırlar korunur.
 
+## İstemci tarafı Wireshark kayıtları
+
+Güvensiz Mod ve dört güvenli yöntemin ayrı `.pcapng` dosyaları, paket ve
+akış numaraları, kanıt görselleri ve PDF yeniden birleştirme sonuçları
+[Client-2 Wireshark analizinde](docs/wireshark/istemci-analizi.md) bulunur.
+
 ## 🌐 Yerel Ağ (LAN) Üzerinde Bağlantı ve Güvenlik Duvarı Ayarları
 
 Projeyi iki farklı bilgisayarda (biri Sunucu, diğeri İstemci) test etmek için aşağıdaki adımları izleyin:
