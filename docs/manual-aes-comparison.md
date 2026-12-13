@@ -39,3 +39,17 @@ parametresi kabul edilmelidir.
 Çalıştırıldığında test ayrıca girdi, anahtar, beklenen ve her iki gerçek çıktıyı,
 Java dönüşümünü, kipi, dolgu ve IV parametrelerini terminale yazar. Bu kayıt rapora
 aktarılabilir.
+
+## Son regresyon kaydı
+
+2026-12-13 tarihinde `tests.ManualAes128Test` ve
+`tests.ManualAesComparisonTest` JDK `25.0.5.1+2` ile çalıştırıldı; ikisi de
+geçti. FIPS 197 bloğunda manuel ve Java çıktılarının ikisi de
+`69c4e0d86a7b0430d8cdb78070b4c55a` oldu. Manuel CBC gidiş-dönüşü 0, 1, 15, 16,
+17 ve 1024 byte girdilerde geçti. Java karşılaştırması JDK içindeki JCA
+`AES/ECB/NoPadding` dönüşümünü kullandı; harici AES kütüphanesi yok.
+
+Aynı JDK ile tam proje derlemesi ve README'deki 13 test sınıfı başarılı oldu.
+Client-1 aktarım matrisi Güvensiz Mod, DH-2048, RSA-2048, ECDH-P256 ve ML-KEM-768
+kiplerinin her birinde metin ve PDF'yi iki yönde doğruladı (20/20 PASS).
+Ayrıntılı sonuçlar `docs/client1-son-regresyon.md` içinde yer alır.

@@ -249,7 +249,7 @@ Başka bilgisayarda JDK 25 kurulmalı veya komutlardaki yol yerel JDK'ya göre
 değiştirilmelidir. Taşınabilir paket sistemin Java/PATH ayarlarını değiştirmez.
 
 ```powershell
-$jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.2').Path
+$jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.5.1+2').Path
 & "$jdk25Path/bin/javac.exe" --release 25 -encoding UTF-8 -d out common/*.java common/crypto/*.java common/metrics/*.java server/*.java client1/*.java client2/*.java tests/*.java
 & "$jdk25Path/bin/java.exe" -cp out tests.Client2ConnectionTest
 & "$jdk25Path/bin/java.exe" -cp out tests.InsecureTextIntegrationTest

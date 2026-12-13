@@ -46,14 +46,16 @@ public final class RoomRoutingIntegrationTest {
         final ObjectOutputStream out;
         final ObjectInputStream in;
         final byte[] key;
+        final String clientId;
 
-        Peer(int port, ConnectionMode mode, String room) throws IOException {
+        Peer(int port, ConnectionMode mode, String room, String clientId) throws IOException {
+            this.clientId = clientId;
             socket = new Socket("127.0.0.1", port);
             socket.setSoTimeout(5000);
             out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
             in = new ObjectInputStream(socket.getInputStream());
-            key = SessionHandshake.connect(in, out, "Client1", mode, room);
+            key = SessionHandshake.connect(in, out, clientId, mode, room);
         }
 
         void write(Message message, CryptoMode mode) throws IOException {
@@ -112,16 +114,16 @@ public final class RoomRoutingIntegrationTest {
     private static void verifyRooms(int port, ConnectionMode mode, Path source, byte[] pdf,
             Path directory) throws Exception {
         Events events = new Events();
-        try (Peer first = new Peer(port, mode, "Çalışma A");
-             Peer sameRole = new Peer(port, mode, "Çalışma A");
-             Peer outsider = new Peer(port, mode, "Çalışma B");
+        try (Peer first = new Peer(port, mode, "Çalışma A", "Client1-A");
+             Peer sameRole = new Peer(port, mode, "Çalışma A", "Client1-B");
+             Peer outsider = new Peer(port, mode, "Çalışma B", "Client1-C");
              Client2Connection client = Client2Connection.connect("127.0.0.1", port, events,
                      CryptoMode.AES_128_GCM, PASSWORD, mode, " Çalışma A ")) {
             client.startReceiving();
-            // Aynı kimlikli üçüncü bağlantı da alır: sabit Client1/Client2 hedefine bağlı değildir.
+            // Aynı odadaki farklı kimlikli üyeler grup yayınına katılır.
             for (CryptoMode textMode : CryptoMode.values()) {
                 String text = mode.name() + " / " + textMode + " / Türkçe 👋";
-                first.write(new Message(MessageType.TEXT, "Client1", null, text, null), textMode);
+                first.write(new Message(MessageType.TEXT, first.clientId, null, text, null), textMode);
                 check(text.equals(take(events.messages).payload()), "Client-2 oda mesajını alamadı");
                 check(text.equals(sameRole.read().payload()), "Aynı roldeki oda üyesi mesajı alamadı");
             }
@@ -132,7 +134,11 @@ public final class RoomRoutingIntegrationTest {
             client.sendPdf(source, (metadata, bytes) -> { });
             readPdf(first, pdf, directory.resolve("first.pdf"));
             readPdf(sameRole, pdf, directory.resolve("same-role.pdf"));
-            FileTransferSender.send(source, FileTransferSender.inspect(source), "Client1", null,
+            Message pdfAck = take(events.messages);
+            check(pdfAck.type() == MessageType.ACK
+                            && String.valueOf(pdfAck.payload()).startsWith("PDF aktarımı tamamlandı: "),
+                    "Client-2 PDF tamamlanma ACK'si alınmadı");
+            FileTransferSender.send(source, FileTransferSender.inspect(source), first.clientId, null,
                     message -> first.write(message, CryptoMode.INSECURE), bytes -> { });
             try (FileTransferReceiver.ReceivedFile received = take(events.files)) {
                 Path copy = directory.resolve("client2.pdf");
@@ -141,10 +147,14 @@ public final class RoomRoutingIntegrationTest {
                 Files.delete(copy);
             }
             readPdf(sameRole, pdf, directory.resolve("same-role.pdf"));
+            Message peerAck = first.read();
+            check(peerAck.type() == MessageType.ACK
+                            && String.valueOf(peerAck.payload()).startsWith("PDF aktarımı tamamlandı: "),
+                    "Client-1 PDF tamamlanma ACK'si alınmadı");
             outsider.expectSilence();
 
             // Hedef kimliği eşleşse bile farklı odadan gönderim engellenmelidir.
-            outsider.write(new Message(MessageType.TEXT, "Client1", "Client2", "Başka oda", null),
+            outsider.write(new Message(MessageType.TEXT, outsider.clientId, "Client2", "Başka oda", null),
                     CryptoMode.AES_128_GCM);
             check(events.messages.poll(200, TimeUnit.MILLISECONDS) == null, "Hedef kimliğiyle oda sınırı aşıldı");
             client.close();
@@ -152,7 +162,7 @@ public final class RoomRoutingIntegrationTest {
             try (Client2Connection moved = Client2Connection.connect("127.0.0.1", port, reconnected,
                     CryptoMode.INSECURE, null, mode, "Çalışma B")) {
                 moved.startReceiving();
-                outsider.write(new Message(MessageType.TEXT, "Client1", null, "Yeni oda", null), CryptoMode.INSECURE);
+                outsider.write(new Message(MessageType.TEXT, outsider.clientId, null, "Yeni oda", null), CryptoMode.INSECURE);
                 check("Yeni oda".equals(take(reconnected.messages).payload()), "Yeniden bağlantıda oda değişmedi");
                 first.expectSilence();
                 sameRole.expectSilence();

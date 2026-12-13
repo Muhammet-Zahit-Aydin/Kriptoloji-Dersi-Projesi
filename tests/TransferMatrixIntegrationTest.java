@@ -177,6 +177,8 @@ public final class TransferMatrixIntegrationTest {
                         case FILE_START -> receiver.start((FileTransfer.Start) packet.payload());
                         case FILE_CHUNK -> receiver.append((FileTransfer.Chunk) packet.payload());
                         case FILE_END -> completed = receiver.finish((FileTransfer.End) packet.payload());
+                        // Önceki Client-1 -> Client-2 aktarımının ACK'si aynı okuma kuyruğuna gelir.
+                        case ACK -> { }
                         default -> throw new AssertionError(mode + " beklenmeyen PDF paketi: " + packet.type());
                     }
                 }

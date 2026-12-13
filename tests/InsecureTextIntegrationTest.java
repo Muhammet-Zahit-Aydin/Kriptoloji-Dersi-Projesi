@@ -225,8 +225,10 @@ public final class InsecureTextIntegrationTest {
             out.writeUTF(AesSessionFrameCodec.encode(SecureFrameCodec.encode(new Message(MessageType.FILE_CHUNK,
                     "Client1", "Client2", new FileTransfer.Chunk(metadata.fileId(), 1, new byte[] {1}), null)), sessionKey));
             out.flush();
-            try { in.readUTF(); throw new AssertionError("Sunucu sırasız parçayı kabul etti"); }
-            catch (java.io.EOFException expected) { }
+            String responseFrame = AesSessionFrameCodec.decode(in.readUTF(), sessionKey);
+            Message response = SecureFrameCodec.decode(responseFrame);
+            if (response.type() != MessageType.ERROR)
+                throw new AssertionError("Sunucu sırasız parçayı reddetmedi; yanıt=" + response.type());
             if (Files.exists(directory.resolve("server").resolve(metadata.fileId() + ".pdf")))
                 throw new AssertionError("Geçersiz PDF tamamlanmış olarak kaydedildi");
         }
@@ -282,6 +284,8 @@ public final class InsecureTextIntegrationTest {
                 catch (IOException e) { throw new AssertionError("Client-1 AES metnini çözemedi", e); }
             }
             if (expected.equals(value)) return;
+            // Önceki bağlantıdan kuyrukta kalan dosya ACK'si metin mesajı değildir.
+            if (value != null && value.startsWith("PDF aktarımı tamamlandı: ")) continue;
             if (value != null && !value.equals("SYNC")) throw new AssertionError("Metin değişti: " + value);
         }
         throw new AssertionError("Metin karşı istemciye ulaşmadı.");
