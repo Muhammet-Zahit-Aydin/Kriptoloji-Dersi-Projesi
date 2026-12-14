@@ -205,6 +205,7 @@ java -cp out tests.ManualAes128Test
 java -cp out tests.ManualAesComparisonTest
 java -cp out tests.DhSessionHandshakeTest
 java -cp out tests.EcdhKeyExchangeTest
+java -cp out tests.EcdhEndToEndTransferTest
 java -cp out client2.EcdhLocalTest
 java -cp out tests.MlKemKeyExchangeTest
 java -cp out client2.MlKemLocalTest
@@ -464,6 +465,11 @@ gösterilir; RSA/ML-KEM istemcisinin üretim süresindeki geçerli sıfırlar ko
 Güvensiz Mod ve dört güvenli yöntemin ayrı `.pcapng` dosyaları, paket ve
 akış numaraları, kanıt görselleri ve PDF yeniden birleştirme sonuçları
 [Client-2 Wireshark analizinde](docs/wireshark/istemci-analizi.md) bulunur.
+
+## Teknik rapor ve son test
+
+- [Güvenli Haberleşme teknik raporu (PDF)](docs/guvenli-haberlesme-teknik-rapor.pdf)
+- [Client-2 son regresyon sonuçları](docs/client2-son-regresyon.md)
 
 ## 🌐 Yerel Ağ (LAN) Üzerinde Bağlantı ve Güvenlik Duvarı Ayarları
 

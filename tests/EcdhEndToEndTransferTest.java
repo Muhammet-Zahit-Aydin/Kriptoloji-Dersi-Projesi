@@ -105,6 +105,12 @@ public final class EcdhEndToEndTransferTest {
                 }, bytes -> { });
                 assertBytesEqual(pdfBytes1, c2ReceivedPdf.get(5, TimeUnit.SECONDS), "Client1 -> Client2 PDF");
 
+                // İlk PDF'nin sunucu onayı, ters yöndeki dosya paketlerinden önce okunur.
+                Message pdfAck = SecureFrameCodec.decode(AesSessionFrameCodec.decode(c1In.readUTF(), c1SessionKey), null);
+                if (pdfAck.type() != MessageType.ACK) {
+                    throw new AssertionError("İlk PDF için ACK bekleniyordu: " + pdfAck.type());
+                }
+
                 // 4) Client2 -> Client1 PDF
                 c2.sendPdf(pdf2To1, (m, b) -> { });
                 byte[] c1ReceivedPdfBytes;
