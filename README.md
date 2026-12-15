@@ -471,6 +471,9 @@ Güvensiz Mod ve dört güvenli yöntemin ayrı `.pcapng` dosyaları, paket ve
 akış numaraları, kanıt görselleri ve PDF yeniden birleştirme sonuçları
 [Client-2 Wireshark analizinde](docs/wireshark/istemci-analizi.md) bulunur.
 
+İki fiziksel bilgisayarda beş modla yapılan aktarım testi ve her iki Wi-Fi
+kaydı [LAN Wireshark analizinde](docs/wireshark/lan-analizi.md) bulunur.
+
 ## Teknik rapor ve son test
 
 - [Güvenli Haberleşme teknik raporu (PDF)](docs/guvenli-haberlesme-teknik-rapor.pdf)

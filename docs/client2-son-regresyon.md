@@ -32,7 +32,7 @@ ECDH uçtan uca testinin ilk koşusu, Client-1'in gönderdiği PDF için sunucun
 - [İstemci Wireshark analizi](wireshark/istemci-analizi.md): TShark ile beş kayıt yeniden açıldı. Güvensiz akışta iki açık metin işareti, dört güvenli akışta `KRIPTO1S:` zarfları gözlendi. Analiz, paket dosyaları ve yöntem bazında tam ekran görüntüleri bu sayfada bağlıdır.
 - [Teknik rapor](guvenli-haberlesme-teknik-rapor.pdf): ölçüm tablosu, ekran görüntüsü kırpımları, son aktarım matrisi, katkılar, kaynakça ve paket kayıt dizini.
 
-İkinci fiziksel bilgisayarda temiz kurulum ve ayrı sunucu yakalaması bu koşuda doğrulanamadı. Bu sayfadaki sonuçlar tek fiziksel bilgisayarda yapılan test ve yakalamalara aittir.
+14 Aralık regresyonu tek fiziksel bilgisayarda temiz kaynak kopyası üzerinden çalıştırıldı. 15 Aralık’ta Client-1 ayrı bir fiziksel bilgisayarda kullanılarak beş modda iki yönlü aktarım doğrulandı ve her iki Wi-Fi arayüzünde paket kaydı alındı. [İki bilgisayarlı LAN analizi](wireshark/lan-analizi.md)
 
 ## Final teslim özeti
 
