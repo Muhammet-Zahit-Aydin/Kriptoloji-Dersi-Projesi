@@ -267,6 +267,11 @@ $jdk25Path = (Resolve-Path -LiteralPath './tmp/jdk-25.0.5.1+2').Path
 & "$jdk25Path/bin/java.exe" -cp out tests.KeyExchangeMeasurementTest
 ```
 
+Windows'ta sunucu bilgisayarında [Sunucuyu-Baslat.cmd](Sunucuyu-Baslat.cmd)
+dosyasına çift tıklayın. Başlatıcı JDK 25'i bulur, uygulamayı derler ve
+sunucuyu TCP 5000 portunda açar. Bağlantı kayıtları aynı pencerede görünür.
+Sunucuyu durdurmak için o pencerede `Ctrl+C` tuşlarına basın.
+
 Elle denemek için ayrı terminallerde `java -cp out server.Server`,
 `java -cp out client1.Client1` ve `java -cp out client2.Client2` çalıştırın.
 İki istemcide `127.0.0.1:5000` ile bağlanıp Türkçe metni iki yönde gönderin.
